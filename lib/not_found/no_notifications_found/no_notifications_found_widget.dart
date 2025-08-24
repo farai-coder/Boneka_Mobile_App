@@ -74,7 +74,7 @@ class _NoNotificationsFoundWidgetState
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      Icons.notifications_off_outlined,
+                      Icons.message_outlined,
                       color: FlutterFlowTheme.of(context).secondaryText,
                       size: 48.0,
                     ),
@@ -85,7 +85,7 @@ class _NoNotificationsFoundWidgetState
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
-                      'No Notifications',
+                      'No Messages Found',
                       textAlign: TextAlign.center,
                       style:
                           FlutterFlowTheme.of(context).headlineSmall.override(
@@ -107,7 +107,7 @@ class _NoNotificationsFoundWidgetState
                               ),
                     ),
                     Text(
-                      'You\'re all caught up! No new notifications at this time.',
+                      'You\'re all caught up! No new messages at this time.',
                       textAlign: TextAlign.center,
                       style: FlutterFlowTheme.of(context).bodyMedium.override(
                             font: GoogleFonts.inter(

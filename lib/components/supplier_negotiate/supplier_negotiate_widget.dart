@@ -51,6 +51,7 @@ class _SupplierNegotiateWidgetState extends State<SupplierNegotiateWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => SupplierNegotiateModel());
+    print("SupplierNegotiateWidget initialized with id: ${widget.id} ${widget.imagePath}");
   }
 
   @override

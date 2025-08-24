@@ -132,6 +132,10 @@ abstract class FlutterFlowTheme {
   TextStyle get bodySmall => typography.bodySmall;
 
   Typography get typography => ThemeTypography(this);
+
+  void setDarkMode() {}
+
+  void setLightMode() {}
 }
 
 class LightModeTheme extends FlutterFlowTheme {

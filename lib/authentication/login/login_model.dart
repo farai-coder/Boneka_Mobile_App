@@ -7,6 +7,9 @@ import 'login_widget.dart' show LoginWidget;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:hive/hive.dart';
+
+part 'login_model.g.dart';
 
 class LoginModel extends FlutterFlowModel<LoginWidget> {
   ///  State fields for stateful widgets in this page.
@@ -39,15 +42,25 @@ class LoginModel extends FlutterFlowModel<LoginWidget> {
 }
 
 /// User Model with enhanced functionality
+@HiveType(typeId: 0)
 class UserModel {
+  @HiveField(0)
   final String userId;
+  @HiveField(1)
   final String status;
+  @HiveField(2)
   final String role;
+  @HiveField(3)
   final String name;
+  @HiveField(4)
   final String? profileImage;
+  @HiveField(5)
   final String email;
+  @HiveField(6)
   final String? businessName;
+  @HiveField(7)
   final String? businessDescription;
+  @HiveField(8)
   final String? businessProfileImage;
 
   UserModel({

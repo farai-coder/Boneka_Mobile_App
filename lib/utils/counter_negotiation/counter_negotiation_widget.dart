@@ -12,13 +12,14 @@ import 'counter_negotiation_model.dart';
 export 'counter_negotiation_model.dart';
 
 class CounterNegotiationWidget extends StatefulWidget {
-  const CounterNegotiationWidget(
-      {super.key,
-      required this.imagePath,
-      required this.productName,
-      required this.productDescription,
-      required this.initialPrice,
-      required this.requestId});
+  const CounterNegotiationWidget({
+    super.key,
+    required this.imagePath,
+    required this.productName,
+    required this.productDescription,
+    required this.initialPrice,
+    required this.requestId,
+  });
 
   final String? imagePath;
   final String? productName;
@@ -43,6 +44,7 @@ class _CounterNegotiationWidgetState extends State<CounterNegotiationWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => CounterNegotiationModel());
+    print('the image path: ${widget.imagePath}');
 
     // Initialize the offer with the initial price
     _model.offer = widget.initialPrice?.toInt() ?? 0;
@@ -81,8 +83,6 @@ class _CounterNegotiationWidgetState extends State<CounterNegotiationWidget> {
             ),
             onPressed: () async {
               context.pushNamed(BusinessHomeWidget.routeName);
-
-              // context.pushNamed(RequestsWidget.routeName);
             },
           ),
           title: Text(
@@ -97,7 +97,6 @@ class _CounterNegotiationWidgetState extends State<CounterNegotiationWidget> {
                   fontSize: 18.0,
                   letterSpacing: 0.0,
                   fontWeight: FontWeight.w600,
-                  fontStyle: FlutterFlowTheme.of(context).titleMedium.fontStyle,
                 ),
           ),
           actions: [],
@@ -123,10 +122,7 @@ class _CounterNegotiationWidgetState extends State<CounterNegotiationWidget> {
                           BoxShadow(
                             blurRadius: 8.0,
                             color: Color(0x1A000000),
-                            offset: Offset(
-                              0.0,
-                              2.0,
-                            ),
+                            offset: Offset(0.0, 2.0),
                           )
                         ],
                         borderRadius: BorderRadius.circular(16.0),
@@ -137,109 +133,83 @@ class _CounterNegotiationWidgetState extends State<CounterNegotiationWidget> {
                           mainAxisSize: MainAxisSize.max,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.max,
-                              children: [
-                                // ClipRRect(
-                                //   borderRadius: BorderRadius.circular(12.0),
-                                //   child: Image.network(
-                                //     widget.imagePath!,
-                                //     width: 20,
-                                //     height: 20,
-                                //     fit: BoxFit.contain,
-                                //   ),
-                                // ),
-                                Expanded(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.max,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        widget.productName ?? 'product name',
-                                        style: FlutterFlowTheme.of(context)
-                                            .titleMedium
-                                            .override(
-                                              font: GoogleFonts.interTight(
-                                                fontWeight: FontWeight.w600,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .titleMedium
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryText,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w600,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .titleMedium
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Text(
-                                        widget.productDescription ??
-                                            'product description',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .override(
-                                              font: GoogleFonts.inter(
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryText,
-                                              letterSpacing: 0.0,
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyMedium
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyMedium
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Text(
-                                        '\$${widget.initialPrice?.toStringAsFixed(2) ?? '0.00'}',
-                                        style: FlutterFlowTheme.of(context)
-                                            .titleLarge
-                                            .override(
-                                              font: GoogleFonts.interTight(
-                                                fontWeight: FontWeight.bold,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .titleLarge
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.bold,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .titleLarge
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                    ].divide(SizedBox(height: 4.0)),
+                            // Image on top
+                            Center(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12.0),
+                                child: Image.network(
+                                  widget.imagePath!,
+                                  width: 120,
+                                  height: 120,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      Container(
+                                    width: 120,
+                                    height: 120,
+                                    color: Colors.grey[300],
+                                    child: Icon(Icons.error),
                                   ),
                                 ),
-                              ].divide(SizedBox(width: 16.0)),
+                              ),
                             ),
+                            SizedBox(height: 16.0),
+
+                            // Product info below the image
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  widget.productName ?? 'Product Name',
+                                  style: FlutterFlowTheme.of(context)
+                                      .titleMedium
+                                      .override(
+                                        font: GoogleFonts.interTight(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                        color: FlutterFlowTheme.of(context)
+                                            .secondaryText,
+                                        letterSpacing: 0.0,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                                SizedBox(height: 8.0),
+                                Text(
+                                  widget.productDescription ??
+                                      'Product description',
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .override(
+                                        font: GoogleFonts.inter(),
+                                        color: FlutterFlowTheme.of(context)
+                                            .secondaryText,
+                                        letterSpacing: 0.0,
+                                      ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                SizedBox(height: 8.0),
+                                Text(
+                                  '\$${widget.initialPrice?.toStringAsFixed(2) ?? '0.00'}',
+                                  style: FlutterFlowTheme.of(context)
+                                      .titleLarge
+                                      .override(
+                                        font: GoogleFonts.interTight(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                        color: FlutterFlowTheme.of(context)
+                                            .primary,
+                                        letterSpacing: 0.0,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                ),
+                              ],
+                            ),
+
                             Divider(
                               thickness: 1.0,
                               color: FlutterFlowTheme.of(context).alternate,
                             ),
+
                             Column(
                               mainAxisSize: MainAxisSize.max,
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,18 +221,11 @@ class _CounterNegotiationWidgetState extends State<CounterNegotiationWidget> {
                                       .override(
                                         font: GoogleFonts.interTight(
                                           fontWeight: FontWeight.w600,
-                                          fontStyle:
-                                              FlutterFlowTheme.of(context)
-                                                  .titleSmall
-                                                  .fontStyle,
                                         ),
                                         color: FlutterFlowTheme.of(context)
                                             .secondaryText,
                                         letterSpacing: 0.0,
                                         fontWeight: FontWeight.w600,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .titleSmall
-                                            .fontStyle,
                                       ),
                                 ),
                                 Padding(
@@ -326,11 +289,6 @@ class _CounterNegotiationWidgetState extends State<CounterNegotiationWidget> {
                                                               .interTight(
                                                             fontWeight:
                                                                 FontWeight.bold,
-                                                            fontStyle:
-                                                                FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .displaySmall
-                                                                    .fontStyle,
                                                           ),
                                                           color: FlutterFlowTheme
                                                                   .of(context)
@@ -339,11 +297,6 @@ class _CounterNegotiationWidgetState extends State<CounterNegotiationWidget> {
                                                           letterSpacing: 0.0,
                                                           fontWeight:
                                                               FontWeight.bold,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .displaySmall
-                                                                  .fontStyle,
                                                         ),
                                               ),
                                               Text(
@@ -353,33 +306,12 @@ class _CounterNegotiationWidgetState extends State<CounterNegotiationWidget> {
                                                         context)
                                                     .bodySmall
                                                     .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodySmall
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodySmall
-                                                                .fontStyle,
-                                                      ),
+                                                      font: GoogleFonts.inter(),
                                                       color:
                                                           FlutterFlowTheme.of(
                                                                   context)
                                                               .secondaryText,
                                                       letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
                                                     ),
                                               ),
                                             ],
@@ -408,69 +340,6 @@ class _CounterNegotiationWidgetState extends State<CounterNegotiationWidget> {
                                       ),
                                     ),
                                   ),
-                                ),
-                                Row(
-                                  mainAxisSize: MainAxisSize.max,
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    // Text(
-                                    //   'Min: \$200',
-                                    //   style: FlutterFlowTheme.of(context)
-                                    //       .bodySmall
-                                    //       .override(
-                                    //         font: GoogleFonts.inter(
-                                    //           fontWeight:
-                                    //               FlutterFlowTheme.of(context)
-                                    //                   .bodySmall
-                                    //                   .fontWeight,
-                                    //           fontStyle:
-                                    //               FlutterFlowTheme.of(context)
-                                    //                   .bodySmall
-                                    //                   .fontStyle,
-                                    //         ),
-                                    //         color: FlutterFlowTheme.of(context)
-                                    //             .secondaryText,
-                                    //         letterSpacing: 0.0,
-                                    //         fontWeight:
-                                    //             FlutterFlowTheme.of(context)
-                                    //                 .bodySmall
-                                    //                 .fontWeight,
-                                    //         fontStyle:
-                                    //             FlutterFlowTheme.of(context)
-                                    //                 .bodySmall
-                                    //                 .fontStyle,
-                                    //       ),
-                                    // ),
-                                    // Text(
-                                    //   'Max: \$450',
-                                    //   style: FlutterFlowTheme.of(context)
-                                    //       .bodySmall
-                                    //       .override(
-                                    //         font: GoogleFonts.inter(
-                                    //           fontWeight:
-                                    //               FlutterFlowTheme.of(context)
-                                    //                   .bodySmall
-                                    //                   .fontWeight,
-                                    //           fontStyle:
-                                    //               FlutterFlowTheme.of(context)
-                                    //                   .bodySmall
-                                    //                   .fontStyle,
-                                    //         ),
-                                    //         color: FlutterFlowTheme.of(context)
-                                    //             .secondaryText,
-                                    //         letterSpacing: 0.0,
-                                    //         fontWeight:
-                                    //             FlutterFlowTheme.of(context)
-                                    //                 .bodySmall
-                                    //                 .fontWeight,
-                                    //         fontStyle:
-                                    //             FlutterFlowTheme.of(context)
-                                    //                 .bodySmall
-                                    //                 .fontStyle,
-                                    //       ),
-                                    // ),
-                                  ],
                                 ),
                               ].divide(SizedBox(height: 12.0)),
                             ),
@@ -518,6 +387,8 @@ class _CounterNegotiationWidgetState extends State<CounterNegotiationWidget> {
                                     FlutterFlowTheme.of(context).secondary,
                               ),
                             );
+                            // Pop the current route off the navigator stack
+                            Navigator.pop(context);
                           }
 
                           safeSetState(() {});
@@ -535,16 +406,10 @@ class _CounterNegotiationWidgetState extends State<CounterNegotiationWidget> {
                               FlutterFlowTheme.of(context).titleSmall.override(
                                     font: GoogleFonts.interTight(
                                       fontWeight: FontWeight.w600,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .titleSmall
-                                          .fontStyle,
                                     ),
                                     color: FlutterFlowTheme.of(context).primary,
                                     letterSpacing: 0.0,
                                     fontWeight: FontWeight.w600,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .titleSmall
-                                        .fontStyle,
                                   ),
                           elevation: 0.0,
                           borderSide: BorderSide(
@@ -563,22 +428,9 @@ class _CounterNegotiationWidgetState extends State<CounterNegotiationWidget> {
                         'The customer will be notified of your offer and can accept, decline, or make a counter-offer. You\'ll receive a notification with their response.',
                         textAlign: TextAlign.center,
                         style: FlutterFlowTheme.of(context).bodySmall.override(
-                              font: GoogleFonts.inter(
-                                fontWeight: FlutterFlowTheme.of(context)
-                                    .bodySmall
-                                    .fontWeight,
-                                fontStyle: FlutterFlowTheme.of(context)
-                                    .bodySmall
-                                    .fontStyle,
-                              ),
+                              font: GoogleFonts.inter(),
                               color: FlutterFlowTheme.of(context).secondaryText,
                               letterSpacing: 0.0,
-                              fontWeight: FlutterFlowTheme.of(context)
-                                  .bodySmall
-                                  .fontWeight,
-                              fontStyle: FlutterFlowTheme.of(context)
-                                  .bodySmall
-                                  .fontStyle,
                               lineHeight: 1.4,
                             ),
                       ),

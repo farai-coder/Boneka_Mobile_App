@@ -70,7 +70,7 @@ class _NotificationsWidgetState extends State<NotificationsWidget> {
             },
           ),
           title: Text(
-            'Notifications',
+            'Messages',
             style: FlutterFlowTheme.of(context).titleLarge.override(
                   font: GoogleFonts.interTight(
                     fontWeight:

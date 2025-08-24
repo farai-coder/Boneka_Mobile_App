@@ -51,6 +51,9 @@ class _BusinessHomeWidgetState extends State<BusinessHomeWidget> {
         safeSetState(() {});
       }
     });
+    FFAppState().update(() {
+      FFAppState().supplierPagePath = BusinessHomeWidget.routePath;
+    });
   }
 
   @override

@@ -120,7 +120,7 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
         Uri.parse('https://maps.googleapis.com/maps/api/place/details/json?'
             'place_id=$placeId'
             '&key=$_apiKey');
-    
+
     try {
       final response = await http.get(url);
       final data = json.decode(response.body);
@@ -162,7 +162,7 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
     }
   }
 
- Future<void> _getDirections() async {
+  Future<void> _getDirections() async {
     if (_currentPosition == null || _destinationPosition == null) return;
 
     setState(() => _isLoading = true);
@@ -222,7 +222,6 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
     } catch (e) {
       print('Directions API error: $e');
     } finally {
-      
       setState(() => _isLoading = false);
     }
   }
@@ -308,10 +307,43 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
             mainAxisSize: MainAxisSize.max,
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              wrapWithModel(
-                model: _model.appBarModel,
-                updateCallback: () => setState(() {}),
-                child: AppBarWidget(),
+              // wrapWithModel(
+              //   model: _model.appBarModel,
+              //   updateCallback: () => setState(() {}),
+              //   child: AppBarWidget(),
+              // ),
+              // Add back button row here
+              Padding(
+                padding:
+                    const EdgeInsetsDirectional.fromSTEB(16.0, 0.0, 16.0, 0.0),
+                child: Row(
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        Icons.arrow_back_rounded,
+                        color: FlutterFlowTheme.of(context).primaryText,
+                        size: 24.0,
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                    Expanded(
+                      child: Text(
+                        'Business Location',
+                        textAlign: TextAlign.center,
+                        style: FlutterFlowTheme.of(context).titleLarge.override(
+                              fontFamily: 'Inter Tight',
+                              letterSpacing: 0.0,
+                            ),
+                      ),
+                    ),
+                    // This invisible container balances the row
+                    Container(
+                      width: 48.0,
+                    ),
+                  ],
+                ),
               ),
               Expanded(
                 child: SingleChildScrollView(
@@ -395,11 +427,9 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
                                     style: FlutterFlowTheme.of(context)
                                         .titleLarge
                                         .override(
-                                          font: GoogleFonts.interTight(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                          letterSpacing: 0.0,
+                                          fontFamily: 'Inter Tight',
                                           fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.0,
                                         ),
                                   ),
                                   Row(
@@ -436,7 +466,7 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
                                               FlutterFlowTheme.of(context)
                                                   .bodyMedium
                                                   .override(
-                                                    font: GoogleFonts.inter(),
+                                                    fontFamily: 'Inter',
                                                     color: Colors.white,
                                                     letterSpacing: 0.0,
                                                   ),
@@ -469,17 +499,18 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
                                           children: [
                                             Text(
                                               'Current Location',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodyMedium
-                                                  .override(
-                                                    font: GoogleFonts.inter(),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .secondaryText,
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                  ),
+                                              style:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .override(
+                                                        fontFamily: 'Inter',
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .secondaryText,
+                                                        fontSize: 12.0,
+                                                        letterSpacing: 0.0,
+                                                      ),
                                             ),
                                             Text(
                                               _currentPosition != null
@@ -489,13 +520,10 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
                                                   FlutterFlowTheme.of(context)
                                                       .bodyMedium
                                                       .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                        ),
-                                                        letterSpacing: 0.0,
+                                                        fontFamily: 'Inter',
                                                         fontWeight:
                                                             FontWeight.w500,
+                                                        letterSpacing: 0.0,
                                                       ),
                                             ),
                                           ],
@@ -520,17 +548,18 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
                                           children: [
                                             Text(
                                               'Destination',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodyMedium
-                                                  .override(
-                                                    font: GoogleFonts.inter(),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .secondaryText,
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                  ),
+                                              style:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .override(
+                                                        fontFamily: 'Inter',
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .secondaryText,
+                                                        fontSize: 12.0,
+                                                        letterSpacing: 0.0,
+                                                      ),
                                             ),
                                             Text(
                                               _model.destinationController.text
@@ -542,13 +571,10 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
                                                   FlutterFlowTheme.of(context)
                                                       .bodyMedium
                                                       .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                        ),
-                                                        letterSpacing: 0.0,
+                                                        fontFamily: 'Inter',
                                                         fontWeight:
                                                             FontWeight.w500,
+                                                        letterSpacing: 0.0,
                                                       ),
                                             ),
                                           ],
@@ -573,17 +599,18 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
                                           children: [
                                             Text(
                                               'Estimated Arrival',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodyMedium
-                                                  .override(
-                                                    font: GoogleFonts.inter(),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .secondaryText,
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                  ),
+                                              style:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .override(
+                                                        fontFamily: 'Inter',
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .secondaryText,
+                                                        fontSize: 12.0,
+                                                        letterSpacing: 0.0,
+                                                      ),
                                             ),
                                             Text(
                                               '$_duration ($_distance)',
@@ -591,13 +618,10 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
                                                   FlutterFlowTheme.of(context)
                                                       .bodyMedium
                                                       .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                        ),
-                                                        letterSpacing: 0.0,
+                                                        fontFamily: 'Inter',
                                                         fontWeight:
                                                             FontWeight.w500,
+                                                        letterSpacing: 0.0,
                                                       ),
                                             ),
                                           ],
@@ -639,8 +663,8 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
                                         CrossAxisAlignment.stretch,
                                     children: [
                                       Align(
-                                        alignment:
-                                            AlignmentDirectional(0.0, 0.0),
+                                        alignment: const AlignmentDirectional(
+                                            0.0, 0.0),
                                         child: Padding(
                                           padding: const EdgeInsetsDirectional
                                               .fromSTEB(0.0, 5.0, 0.0, 5.0),
@@ -655,14 +679,11 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
                                                     FlutterFlowTheme.of(context)
                                                         .titleMedium
                                                         .override(
-                                                          font: GoogleFonts
-                                                              .interTight(
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                          ),
-                                                          letterSpacing: 0.0,
+                                                          fontFamily:
+                                                              'Inter Tight',
                                                           fontWeight:
                                                               FontWeight.w600,
+                                                          letterSpacing: 0.0,
                                                         ),
                                               ),
                                               Row(
@@ -720,7 +741,7 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
                                                 FlutterFlowTheme.of(context)
                                                     .bodyMedium
                                                     .override(
-                                                      font: GoogleFonts.inter(),
+                                                      fontFamily: 'Inter',
                                                       letterSpacing: 0.0,
                                                     ),
                                             enabledBorder: OutlineInputBorder(
@@ -770,7 +791,7 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
                                           style: FlutterFlowTheme.of(context)
                                               .bodyMedium
                                               .override(
-                                                font: GoogleFonts.inter(),
+                                                fontFamily: 'Inter',
                                                 letterSpacing: 0.0,
                                               ),
                                           maxLines: 3,
@@ -801,13 +822,11 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
                                   textStyle: FlutterFlowTheme.of(context)
                                       .titleSmall
                                       .override(
-                                        font: GoogleFonts.interTight(
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                                        fontFamily: 'Inter Tight',
+                                        fontWeight: FontWeight.bold,
                                         color: FlutterFlowTheme.of(context)
                                             .primary,
                                         letterSpacing: 0.0,
-                                        fontWeight: FontWeight.bold,
                                       ),
                                   borderSide: BorderSide(
                                     color: FlutterFlowTheme.of(context).primary,
@@ -829,13 +848,7 @@ class _BusinessLocationWidgetState extends State<BusinessLocationWidget> {
                   ),
                 ),
               ),
-              wrapWithModel(
-                model: _model.customerNavBarModel,
-                updateCallback: () => setState(() {}),
-                child: CustomerNavBarWidget(
-                  page: 'tracking',
-                ),
-              ),
+              
             ],
           ),
         ),

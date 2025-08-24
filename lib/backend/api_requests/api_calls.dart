@@ -16,7 +16,8 @@ class BonekaGroup {
   static GetRequestsCall getRequestsCall = GetRequestsCall();
   static GetProfilePicCall getProfilePicCall = GetProfilePicCall();
   static GetProductsCall getProductsCall = GetProductsCall();
-  static GetProductsBySupplierCall getProductsCallBySupplier = GetProductsBySupplierCall();
+  static GetProductsBySupplierCall getProductsCallBySupplier =
+      GetProductsBySupplierCall();
   static PostRequestCall postRequestCall = PostRequestCall();
   static PostProductCall postProductCall = PostProductCall();
   static GetUserCall getUserCall = GetUserCall();
@@ -26,6 +27,7 @@ class BonekaGroup {
   static OfferPriceCall offerPriceCall = OfferPriceCall();
   static GetOrdersCall getOrdersCall = GetOrdersCall();
   static LoginCall loginCall = LoginCall();
+  static VerifyTokenCall verifyTokenCall = VerifyTokenCall();
   static UpdateSupplierBusinessCall updateSupplierBusinessCall =
       UpdateSupplierBusinessCall();
 }
@@ -166,7 +168,6 @@ class GetProductsBySupplierCall {
 }
 
 // Inside your BonekaGroup class (or wherever postProductCall is defined)
-
 class PostProductCall {
   Future<ApiCallResponse> call({
     String? name = '', // Corresponds to your itemNameTextController.text
@@ -175,7 +176,7 @@ class PostProductCall {
     double? price, // Corresponds to double.tryParse(priceTextController.text)
     String? category = '', // Corresponds to _model.categoryValue
     String? supplierId = '', // Corresponds to _model.categoryValue
-    FFUploadedFile? imageFile, // <--- ADD THIS PARAMETER for the image
+    FFUploadedFile? imageFile, // Make this optional
   }) async {
     final baseUrl = BonekaGroup.getBaseUrl();
     final String apiUrl =
@@ -192,22 +193,21 @@ class PostProductCall {
     bodyParams['category'] = category ?? '';
     bodyParams['supplier_id'] = supplierId ?? '';
 
-    // Add the image file to bodyParams.
+    // Add the image file to bodyParams if provided.
     // The key 'image' MUST exactly match 'image: UploadFile = File(...)' in your backend product endpoint.
     if (imageFile != null &&
         imageFile.bytes != null &&
         imageFile.name != null) {
       bodyParams['image'] =
           imageFile; // ApiManager handles FFUploadedFile directly for multipart
-      print(
-          "DEBUG (PostProductCall): Adding image to bodyParams with name: ${imageFile.name}, size: ${imageFile.bytes!.length} bytes");
-    } else {
-      print(
-          "ERROR (PostProductCall): imageFile is null or missing bytes/name. The product backend likely requires an image.");
-      // If the backend /products endpoint *requires* an image,
-      // you might throw an exception here to prevent a failed API call.
-      throw Exception("Product image is required but not provided.");
-    }
+      // print(
+      //     "DEBUG (PostProductCall): Adding image to bodyParams with name: ${imageFile.name}, size: ${imageFile.bytes!.length} bytes");
+    } 
+    // else {
+    //   // Image is optional, so we don't throw an exception
+    //   print(
+    //       "DEBUG (PostProductCall): No image provided, proceeding without image upload");
+    // }
 
     return ApiManager.instance.makeApiCall(
       callName: 'postProduct',
@@ -364,16 +364,29 @@ class LoginCall {
     );
   }
 
-  // Add this method to easily print the user object
-  static void printUserObject(dynamic response) {
-    if (response is Map<String, dynamic>) {
-      print('Full User Object:');
-      response.forEach((key, value) {
-        print('$key: $value');
-      });
-    } else {
-      print('Response is not in expected format: $response');
-    }
+}
+
+class VerifyTokenCall {
+  Future<ApiCallResponse> call(String token) async {
+    final baseUrl = BonekaGroup.getBaseUrl();
+
+    return ApiManager.instance.makeApiCall(
+      encodeUtf8: false,
+      callName: 'verifyToken',
+      apiUrl: '${baseUrl}/auth/verify-token',
+      callType: ApiCallType.GET,
+      headers: {
+        'Authorization': 'Bearer $token', // ✅ pass token here
+        'accept': 'application/json',
+      },
+      params: {},
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
   }
 }
 
@@ -408,8 +421,10 @@ class UpdateSupplierBusinessCall {
       "business_type": businessType,
       "business_email": businessEmail,
       "business_phone_number": businessPhoneNumber,
-      "latitude": latitude ?? 0.0, // Still send 0.0 if null, or change to latitude if null is desired
-      "longitude": longitude ?? 0.0, // Still send 0.0 if null, or change to longitude if null is desired
+      "latitude": latitude ??
+          0.0, // Still send 0.0 if null, or change to latitude if null is desired
+      "longitude": longitude ??
+          0.0, // Still send 0.0 if null, or change to longitude if null is desired
     };
 
     // Optional: Remove fields with empty strings or nulls if your backend
@@ -424,13 +439,14 @@ class UpdateSupplierBusinessCall {
     // -----------------------------------------------------------------
 
     // Print the request body before sending (for debugging the outgoing request)
-    print('Sending Request Body: $ffApiRequestBody');
+    // print('Sending Request Body: $ffApiRequestBody');
 
     try {
       final ApiCallResponse response = await ApiManager.instance.makeApiCall(
         callName: 'updateSupplierBusiness',
         apiUrl: '$baseUrl/suppliers/register-business/$supplierId',
-        callType: ApiCallType.POST, // Still POST for initial registration as per original
+        callType: ApiCallType
+            .POST, // Still POST for initial registration as per original
         headers: {
           'accept': 'application/json',
           'Content-Type': 'application/json',
@@ -455,102 +471,79 @@ class UpdateSupplierBusinessCall {
 
       if (!response.succeeded) {
         // If the call was not successful, re-throw with more specific info
-        throw Exception('API call failed with status ${response.statusCode}: ${response.bodyText}');
+        throw Exception(
+            'API call failed with status ${response.statusCode}: ${response.bodyText}');
       }
 
       return response;
     } catch (e) {
       // Catch any exceptions during the API call itself (e.g., network errors)
-      print('Error during API call: $e');
+      //print('Error during API call: $e');
       rethrow; // Re-throw the error so it can be handled further up the call stack
     }
   }
 
   // Assuming escapeStringForJson is defined somewhere, e.g., as a helper function
   String escapeStringForJson(String? input) {
-    if (input == null) return ''; // Return empty string if null, adjust if 'null' literal is needed
-    return jsonEncode(input).replaceAll('"', ''); // Basic escaping, but jsonEncode is better
+    if (input == null)
+      return ''; // Return empty string if null, adjust if 'null' literal is needed
+    return jsonEncode(input)
+        .replaceAll('"', ''); // Basic escaping, but jsonEncode is better
   }
 }
-
 class PostRequestCall {
   Future<ApiCallResponse> call({
     String? category = '',
     double? offerPrice,
     String? title = '',
-    String? customerId = '', // Now explicitly String based on your FastAPI
-    FFUploadedFile? imageFile, // This is the image to send
-    String? description = '', // Matches description: str = Form(None)
+    String? customerId = '',
+    FFUploadedFile? imageFile, // Make this optional
+    String? description = '',
     int? quantity = 0,
   }) async {
     final baseUrl = BonekaGroup.getBaseUrl();
-
-    // The backend expects ALL data (text fields + image) in the multipart/form-data body.
-    // So, we do NOT use query parameters for the textual data here.
-    final String apiUrl =
-        '${baseUrl}/requests/'; // Simple base URL, no query parameters in the URL itself.
+    final String apiUrl = '${baseUrl}/requests/';
 
     // Prepare ALL parameters for the multipart BODY
-    // Keys MUST exactly match the @Form(...) and @File(...) parameters in FastAPI
     final Map<String, dynamic> bodyParams = {};
 
-    // Add all textual fields to bodyParams.
-    // The keys here MUST exactly match the parameter names in your FastAPI endpoint.
+    // Add all textual fields to bodyParams
     bodyParams['title'] = title ?? '';
     bodyParams['category'] = category ?? '';
-    // FastAPI will handle conversion from string to int/float for Form data
     bodyParams['quantity'] = quantity?.toString() ?? '0';
-
-    // For optional fields like 'description', ensure you send null if it's truly optional
-    // or an empty string if FastAPI expects a string.
-    // Since your FastAPI is `description: str = Form(None)`, sending `null` should map to `None` in FastAPI.
-    // If you send an empty string `''`, FastAPI will also accept it as a valid string.
-    bodyParams['description'] =
-        description; // No `?? ''` for optional string to allow null
-
+    bodyParams['description'] = description; // Allow null for optional field
     bodyParams['offer_price'] = offerPrice?.toString() ?? '0';
-    // IMPORTANT: customer_id is now explicitly `str` in your backend
-    bodyParams['customer_id'] =
-        customerId ?? customerId; // Example default matching curl
+    bodyParams['customer_id'] = customerId ?? '';
 
-    // Add the image file to the bodyParams.
-    // The key 'image' MUST exactly match 'image: UploadFile = File(...)' in your backend.
+    // Add the image file to the bodyParams if provided
     if (imageFile != null &&
         imageFile.bytes != null &&
         imageFile.name != null) {
-      bodyParams['image'] =
-          imageFile; // ApiManager handles FFUploadedFile directly for multipart
-      print(
-          "DEBUG: Adding image to bodyParams with name: ${imageFile.name}, size: ${imageFile.bytes!.length} bytes");
-    } else {
-      // This is a critical check because your backend endpoint has `image: UploadFile = File(...)`
-      // meaning it's required. If it's null, the request will fail with a 422.
-      print(
-          "ERROR: imageFile is null or missing bytes/name. The backend requires an image.");
-      // Throwing an exception is good practice if a mandatory field is missing,
-      // as the API call will surely fail on the backend.
-      throw Exception("Image file is required but not provided.");
+      bodyParams['image'] = imageFile;
+      // print(
+      //     "DEBUG: Adding image to bodyParams with name: ${imageFile.name}, size: ${imageFile.bytes!.length} bytes");
     }
+    //  else {
+    //   // Image is optional, so we don't throw an exception
+    //   print("DEBUG: No image provided, proceeding without image upload");
+    // }
 
     return ApiManager.instance.makeApiCall(
       callName: 'postRequest',
-      apiUrl:
-          apiUrl, // Use the simple URL without query parameters, as all data is in the body
+      apiUrl: apiUrl,
       callType: ApiCallType.POST,
       headers: {
         'accept': 'application/json',
-        // 'Content-Type': 'multipart/form-data', // ApiManager sets this automatically for BodyType.MULTIPART
       },
-      params: bodyParams, // <--- Pass ALL the data (text + image) here
-      bodyType: BodyType.MULTIPART, // Crucial for file uploads
+      params: bodyParams,
+      bodyType: BodyType.MULTIPART,
       returnBody: true,
-      encodeBodyUtf8: false, // Generally leave these as false for file uploads
-      decodeUtf8: false, // Let ApiManager handle binary data
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
       cache: false,
       isStreamingApi: false,
       alwaysAllowBody: false,
-      encodeUtf8:
-          false, // This is a duplicate parameter, remove it if it causes issues
+      encodeUtf8: false,
     );
   }
 }
@@ -868,6 +861,14 @@ class GetSupplierOrdersCall {
         response,
         r'''$[:].delivery_address''',
       ));
+  String? customerPhone(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$[:].customer_phone_number''',
+      ));
+   String? customerImage(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$[:].customer_profile_pic_path''',
+      ));
 }
 
 class GetCustomerOrdersCall {
@@ -944,6 +945,27 @@ class GetCustomerOrdersCall {
         response,
         r'''$[:].delivery_address''',
       ));
+  String? supplierPhone(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$[:].supplier_phone_number''',
+      ));
+  String? supplierImage(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$[:].supplier_profile_pic_path''',
+      ));
+  String? customerImage(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$[:].customer_profile_pic_path''',
+      ));
+  String? customerPhone(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$[:].customer_phone_number''',
+      ));
+  String? customerName(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$[:].customer_name''',
+      ));
+  
 }
 
 class UpdateOrderStatusCall {
@@ -953,7 +975,8 @@ class UpdateOrderStatusCall {
     required String role,
     required String action,
   }) async {
-    final baseUrl = BonekaGroup.getBaseUrl(); // Assuming BonekaGroup for base URL
+    final baseUrl =
+        BonekaGroup.getBaseUrl(); // Assuming BonekaGroup for base URL
 
     // Construct the request body map correctly
     final Map<String, dynamic> requestBodyMap = {
@@ -967,7 +990,7 @@ class UpdateOrderStatusCall {
     final ffApiRequestBody = jsonEncode(requestBodyMap);
 
     // Print the body being sent for verification
-    print('UpdateOrderStatusCall - Sending Body: $ffApiRequestBody');
+    //print('UpdateOrderStatusCall - Sending Body: $ffApiRequestBody');
 
     try {
       final ApiCallResponse response = await ApiManager.instance.makeApiCall(
@@ -995,20 +1018,19 @@ class UpdateOrderStatusCall {
       // print('UpdateOrderStatusCall - API Response Body: ${response.bodyText}');
       // print('UpdateOrderStatusCall - API Response JSON: ${response.jsonBody}');
 
-
       if (!response.succeeded) {
         // Provide more context if the call fails
-        throw Exception('Failed to update order status: ${response.statusCode} - ${response.bodyText}');
+        throw Exception(
+            'Failed to update order status: ${response.statusCode} - ${response.bodyText}');
       }
 
       return response;
     } catch (e) {
-      print('Error updating order status: $e');
+      //print('Error updating order status: $e');
       rethrow; // Re-throw to propagate the error
     }
   }
 }
-
 
 class GetSupplierOffersCall {
   Future<ApiCallResponse> call({
@@ -1295,9 +1317,9 @@ String _serializeJson(dynamic jsonVar, [bool isList = false]) {
   try {
     return json.encode(jsonVar, toEncodable: _toEncodable);
   } catch (_) {
-    if (kDebugMode) {
-      print("Json serialization failed. Returning empty json.");
-    }
+    // if (kDebugMode) {
+    //   print("Json serialization failed. Returning empty json.");
+    // }
     return isList ? '[]' : '{}';
   }
 }

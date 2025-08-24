@@ -145,13 +145,30 @@ class _CustomerNavBarWidgetState extends State<CustomerNavBarWidget> {
                               onTap: () async {
                                 context.pushNamed(MyRequestsWidget.routeName);
                               },
-                              child: FaIcon(
-                                FontAwesomeIcons.boxOpen,
-                                color: widget!.page == 'myrequest'
-                                    ? FlutterFlowTheme.of(context).primary
-                                    : FlutterFlowTheme.of(context)
-                                        .secondaryText,
-                                size: 24.0,
+                              child: Stack(
+                                children: [
+                                  FaIcon(
+                                    FontAwesomeIcons.boxOpen,
+                                    color: widget!.page == 'myrequest'
+                                        ? FlutterFlowTheme.of(context).primary
+                                        : FlutterFlowTheme.of(context)
+                                            .secondaryText,
+                                    size: 24.0,
+                                  ),
+                                  Positioned(
+                                    right: 0,
+                                    top: 0,
+                                    child: Container(
+                                      width: 8.0,
+                                      height: 8.0,
+                                      decoration: BoxDecoration(
+                                        color: FlutterFlowTheme.of(context)
+                                            .primary,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             Padding(
@@ -196,13 +213,30 @@ class _CustomerNavBarWidgetState extends State<CustomerNavBarWidget> {
                                 context.pushNamed(
                                     BusinessLocationWidget.routeName);
                               },
-                              child: FaIcon(
-                                FontAwesomeIcons.route,
-                                color: widget!.page == 'tracking'
-                                    ? FlutterFlowTheme.of(context).primary
-                                    : FlutterFlowTheme.of(context)
-                                        .secondaryText,
-                                size: 24.0,
+                              child: Stack(
+                                children: [
+                                  FaIcon(
+                                    FontAwesomeIcons.route,
+                                    color: widget!.page == 'tracking'
+                                        ? FlutterFlowTheme.of(context).primary
+                                        : FlutterFlowTheme.of(context)
+                                            .secondaryText,
+                                    size: 24.0,
+                                  ),
+                                  Positioned(
+                                    right: 0,
+                                    top: 0,
+                                    child: Container(
+                                      width: 8.0,
+                                      height: 8.0,
+                                      decoration: BoxDecoration(
+                                        color: FlutterFlowTheme.of(context)
+                                            .primary,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             Padding(

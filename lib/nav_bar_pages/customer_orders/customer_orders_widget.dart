@@ -40,6 +40,9 @@ class _CustomerOrdersWidgetState extends State<CustomerOrdersWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => CustomerOrdersModel());
+    FFAppState().update(() {
+      FFAppState().customerPagePath = CustomerOrdersWidget.routePath;
+    });
   }
 
   @override
@@ -185,7 +188,8 @@ class _CustomerOrdersWidgetState extends State<CustomerOrdersWidget> {
                         return SingleChildScrollView(
                           child: Column(
                             children: [
-                              ...orders.map((order) => OrderWidget(
+                              ...orders.reversed.map((order) => OrderWidget(
+                                    // Add .reversed here
                                     orderId:
                                         order['order_id']?.toString() ?? '',
                                     orderNumber:
@@ -203,8 +207,24 @@ class _CustomerOrdersWidgetState extends State<CustomerOrdersWidget> {
                                     customerName:
                                         order['supplier_name']?.toString() ??
                                             '',
+                                    supplierName:
+                                        order['supplier_name']?.toString() ??
+                                            '',
+                                    supplierImage:
+                                        order['supplier_profile_pic_path']
+                                                ?.toString() ??
+                                            '',
+                                    supplierRating: order['supplier_rating'] !=
+                                            null
+                                        ? double.tryParse(
+                                            order['supplier_rating'].toString())
+                                        : null,
+                                    supplierPhone:
+                                        order['supplier_phone_number']
+                                                ?.toString() ??
+                                            '',
                                   )),
-                              SizedBox(height: 100),
+                              const SizedBox(height: 100),
                             ],
                           ),
                         );

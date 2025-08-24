@@ -144,7 +144,7 @@ enum ParamType {
   Color,
   FFPlace,
   FFUploadedFile,
-  JSON,
+  JSON, Map,
 }
 
 dynamic deserializeParam<T>(

@@ -1,14 +1,12 @@
-import 'package:boneka/nav_bar_pages/offers/offers_widget.dart' show OffersWidget;
+import 'package:boneka/nav_bar_pages/supplierDelivery.dart';
 
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
 import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-
 import 'business_nav_bar_model.dart';
 export 'business_nav_bar_model.dart';
 
@@ -42,154 +40,138 @@ class _BusinessNavBarWidgetState extends State<BusinessNavBarWidget> {
   @override
   void dispose() {
     _model.maybeDispose();
-
     super.dispose();
+  }
+
+  Widget _buildNavItem({
+    required IconData icon,
+    required String label,
+    required String pageName,
+    required String routeName,
+    bool showDot = false,
+  }) {
+    final isActive = widget.page == pageName;
+    final theme = FlutterFlowTheme.of(context);
+
+    return Column(
+      mainAxisSize: MainAxisSize.max,
+      children: [
+        InkWell(
+          splashColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+          onTap: () async {
+            context.pushNamed(routeName);
+          },
+          child: Stack(
+            alignment: Alignment.topRight,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: Icon(
+                  icon,
+                  color: isActive ? theme.primary : theme.secondaryText,
+                  size: 24.0,
+                ),
+              ),
+              if (showDot)
+                Positioned(
+                  right: -1,
+                  top: 0,
+                  child: Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: theme.primary,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: theme.secondaryBackground,
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Text(
+          label,
+          style: theme.bodySmall.override(
+            font: GoogleFonts.inter(
+              fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+              fontStyle: theme.bodySmall.fontStyle,
+            ),
+            color: isActive ? theme.primary : theme.secondaryText,
+            letterSpacing: 0.0,
+          ),
+        ),
+      ].divide(SizedBox(height: 4.0)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: AlignmentDirectional(0, 1),
+      alignment: AlignmentDirectional(0.0, 1.0),
       child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(0, 5, 0, 5),
+        padding: EdgeInsetsDirectional.fromSTEB(0.0, 5.0, 0.0, 5.0),
         child: Material(
           color: Colors.transparent,
-          elevation: 4,
+          elevation: 4.0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.only(
-              bottomLeft: Radius.circular(0),
-              bottomRight: Radius.circular(0),
-              topLeft: Radius.circular(12),
-              topRight: Radius.circular(12),
+              bottomLeft: Radius.circular(0.0),
+              bottomRight: Radius.circular(0.0),
+              topLeft: Radius.circular(12.0),
+              topRight: Radius.circular(12.0),
             ),
           ),
           child: Container(
-            height: 80,
+            height: 90.0,
             decoration: BoxDecoration(
               color: FlutterFlowTheme.of(context).secondaryBackground,
               borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(0),
-                bottomRight: Radius.circular(0),
-                topLeft: Radius.circular(12),
-                topRight: Radius.circular(12),
+                bottomLeft: Radius.circular(0.0),
+                bottomRight: Radius.circular(0.0),
+                topLeft: Radius.circular(12.0),
+                topRight: Radius.circular(12.0),
               ),
             ),
-            alignment: AlignmentDirectional(0, 1),
+            alignment: AlignmentDirectional(0.0, 1.0),
             child: Align(
-              alignment: AlignmentDirectional(0, 1),
+              alignment: AlignmentDirectional(0.0, 1.0),
               child: Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(0, 5, 0, 5),
+                padding: EdgeInsetsDirectional.fromSTEB(0.0, 5.0, 0.0, 5.0),
                 child: Stack(
-                  alignment: AlignmentDirectional(0, 1),
+                  alignment: AlignmentDirectional(0.0, 1.0),
                   children: [
                     Align(
-                      alignment: AlignmentDirectional(0, 1),
+                      alignment: AlignmentDirectional(0.0, 1.0),
                       child: Padding(
-                        padding: EdgeInsetsDirectional.fromSTEB(16, 12, 16, 12),
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                            16.0, 12.0, 16.0, 12.0),
                         child: Row(
                           mainAxisSize: MainAxisSize.max,
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            Column(
-                              mainAxisSize: MainAxisSize.max,
-                              children: [
-                                InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    context.pushNamed(
-                                        BusinessHomeWidget.routeName);
-                                  },
-                                  child: Icon(
-                                    Icons.home_rounded,
-                                    color: widget!.page == 'supplierhome'
-                                        ? FlutterFlowTheme.of(context).primary
-                                        : FlutterFlowTheme.of(context)
-                                            .secondaryText,
-                                    size: 24,
-                                  ),
-                                ),
-                                Text(
-                                  'Home',
-                                  style: FlutterFlowTheme.of(context)
-                                      .bodySmall
-                                      .override(
-                                        font: GoogleFonts.inter(
-                                          fontWeight: FontWeight.w600,
-                                          fontStyle:
-                                              FlutterFlowTheme.of(context)
-                                                  .bodySmall
-                                                  .fontStyle,
-                                        ),
-                                        color: widget!.page == 'supplierhome'
-                                            ? FlutterFlowTheme.of(context)
-                                                .primary
-                                            : FlutterFlowTheme.of(context)
-                                                .secondaryText,
-                                        letterSpacing: 0.0,
-                                        fontWeight: FontWeight.w600,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .fontStyle,
-                                      ),
-                                ),
-                              ].divide(SizedBox(height: 4)),
+                            // Home Tab
+                            _buildNavItem(
+                              icon: Icons.home_rounded,
+                              label: 'Home',
+                              pageName: 'supplierhome',
+                              routeName: BusinessHomeWidget.routeName,
                             ),
-                            Column(
-                              mainAxisSize: MainAxisSize.max,
-                              children: [
-                                InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    // context.pushNamed(OffersWidget.routeName);
-                                    // print("business nav bar offers");
-                                    context.pushNamed(OffersWidget.routeName);
-                                  },
-                                  child: Icon(
-                                    Icons.local_offer,
-                                    color: widget!.page == 'offers'
-                                        ? FlutterFlowTheme.of(context).primary
-                                        : FlutterFlowTheme.of(context)
-                                            .secondaryText,
-                                    size: 24,
-                                  ),
-                                ),
-                                Text(
-                                  'Offers',
-                                  style: FlutterFlowTheme.of(context)
-                                      .bodySmall
-                                      .override(
-                                        font: GoogleFonts.inter(
-                                          fontWeight:
-                                              FlutterFlowTheme.of(context)
-                                                  .bodySmall
-                                                  .fontWeight,
-                                          fontStyle:
-                                              FlutterFlowTheme.of(context)
-                                                  .bodySmall
-                                                  .fontStyle,
-                                        ),
-                                        color: widget!.page == 'offers'
-                                            ? FlutterFlowTheme.of(context)
-                                                .primary
-                                            : FlutterFlowTheme.of(context)
-                                                .secondaryText,
-                                        letterSpacing: 0.0,
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .fontStyle,
-                                      ),
-                                ),
-                              ].divide(SizedBox(height: 4)),
+
+                            // Requests Tab
+                            _buildNavItem(
+                              icon: Icons.local_offer,
+                              label: 'Offers',
+                              pageName: 'offers',
+                              routeName: OffersWidget.routeName,
                             ),
+
+                            // Plus Button (Centered)
                             Column(
                               mainAxisSize: MainAxisSize.max,
                               children: [
@@ -199,99 +181,43 @@ class _BusinessNavBarWidgetState extends State<BusinessNavBarWidget> {
                                   hoverColor: Colors.transparent,
                                   highlightColor: Colors.transparent,
                                   onTap: () async {
-                                    context.pushNamed(MyOrdersWidget.routeName);
+                                    context.pushNamed(AddItemWidget.routeName);
                                   },
-                                  child: Icon(
-                                    Icons.shopping_bag_rounded,
-                                    color: widget!.page == 'myorders'
-                                        ? FlutterFlowTheme.of(context).primary
-                                        : FlutterFlowTheme.of(context)
-                                            .secondaryText,
-                                    size: 24,
+                                  child: Container(
+                                    width: 40.0,
+                                    height: 40.0,
+                                    decoration: BoxDecoration(
+                                      color:
+                                          FlutterFlowTheme.of(context).primary,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.add,
+                                      color: FlutterFlowTheme.of(context)
+                                          .secondaryBackground,
+                                      size: 26.0,
+                                    ),
                                   ),
                                 ),
-                                Text(
-                                  'My Orders',
-                                  style: FlutterFlowTheme.of(context)
-                                      .bodySmall
-                                      .override(
-                                        font: GoogleFonts.inter(
-                                          fontWeight:
-                                              FlutterFlowTheme.of(context)
-                                                  .bodySmall
-                                                  .fontWeight,
-                                          fontStyle:
-                                              FlutterFlowTheme.of(context)
-                                                  .bodySmall
-                                                  .fontStyle,
-                                        ),
-                                        color: widget!.page == 'myorders'
-                                            ? FlutterFlowTheme.of(context)
-                                                .primary
-                                            : FlutterFlowTheme.of(context)
-                                                .secondaryText,
-                                        letterSpacing: 0.0,
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .fontStyle,
-                                      ),
-                                ),
-                              ].divide(SizedBox(height: 4)),
+                              ],
                             ),
-                            Column(
-                              mainAxisSize: MainAxisSize.max,
-                              children: [
-                                InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    context.pushNamed(
-                                        BusinessProfileWidget.routeName);
-                                  },
-                                  child: Icon(
-                                    Icons.add_business,
-                                    color: widget!.page == 'BusinessProfile'
-                                        ? FlutterFlowTheme.of(context).primary
-                                        : FlutterFlowTheme.of(context)
-                                            .secondaryText,
-                                    size: 24,
-                                  ),
-                                ),
-                                Text(
-                                  'Profile',
-                                  style: FlutterFlowTheme.of(context)
-                                      .bodySmall
-                                      .override(
-                                        font: GoogleFonts.inter(
-                                          fontWeight:
-                                              FlutterFlowTheme.of(context)
-                                                  .bodySmall
-                                                  .fontWeight,
-                                          fontStyle:
-                                              FlutterFlowTheme.of(context)
-                                                  .bodySmall
-                                                  .fontStyle,
-                                        ),
-                                        color: widget!.page == 'BusinessProfile'
-                                            ? FlutterFlowTheme.of(context)
-                                                .primary
-                                            : FlutterFlowTheme.of(context)
-                                                .secondaryText,
-                                        letterSpacing: 0.0,
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .fontStyle,
-                                      ),
-                                ),
-                              ].divide(SizedBox(height: 4)),
+
+                            // Deliveries Tab
+                            _buildNavItem(
+                              icon: Icons.local_shipping,
+                              label: 'Deliveries',
+                              pageName: 'deliveries',
+                              routeName: SupplierDeliveriesWidget.routeName,
+                              showDot: true, // Added dot for Deliveries
+                            ),
+
+                            // My Orders Tab
+                            _buildNavItem(
+                              icon: Icons.shopping_bag_rounded,
+                              label: 'My Orders',
+                              pageName: 'myorders',
+                              routeName: MyOrdersWidget.routeName,
+                              showDot: true, // Added dot for My Orders
                             ),
                           ],
                         ),

@@ -1,5 +1,7 @@
 import 'package:boneka/backend/api_requests/_/api_manager.dart';
 import 'package:boneka/backend/api_requests/_/api_manager.dart';
+import 'package:boneka/components/app_bar/app_bar_model.dart';
+import 'package:boneka/components/customer_nav_bar/customer_nav_bar_model.dart';
 
 import '/backend/api_requests/api_calls.dart';
 import '/flutter_flow/flutter_flow_drop_down.dart';
@@ -45,9 +47,14 @@ class PostRequestModel extends FlutterFlowModel<PostRequestWidget> {
   String? Function(BuildContext, String?)? quantityTextControllerValidator;
   // Stores action output result for [Backend Call - API (postRequest)] action in Button widget.
   ApiCallResponse? postRequestRet;
+  late AppBarModel appBarModel;
+  late CustomerNavBarModel customerNavBarModel;
 
   @override
-  void initState(BuildContext context) {}
+  void initState(BuildContext context) {
+     appBarModel = createModel(context, () => AppBarModel());
+     customerNavBarModel = createModel(context, () => CustomerNavBarModel());
+  }
 
   @override
   void dispose() {
@@ -59,5 +66,7 @@ class PostRequestModel extends FlutterFlowModel<PostRequestWidget> {
 
     priceFocusNode?.dispose();
     priceTextController?.dispose();
+    appBarModel.dispose();
+    customerNavBarModel.dispose();
   }
 }

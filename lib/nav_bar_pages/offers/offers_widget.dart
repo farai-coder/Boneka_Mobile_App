@@ -40,6 +40,9 @@ class _OffersWidgetState extends State<OffersWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => OffersModel());
+    FFAppState().update(() {
+      FFAppState().supplierPagePath = OffersWidget.routePath;
+    });
   }
 
   @override
@@ -187,18 +190,36 @@ class _OffersWidgetState extends State<OffersWidget> {
                         return SingleChildScrollView(
                           child: Column(
                             children: [
-                              ...offers.map((offer) => OfferWidget(
-                                    productName: offer['request_title']?.toString() ?? '',
-                                    productDescription: offer['request_description']?.toString() ?? '',
-                                    initialPrice: (offer['request_initial_price'] as num?)?.toDouble() ?? 0.0,
-                                    proposedPrice: (offer['proposed_price'] as num?)?.toDouble() ?? 0.0,
-                                    status: offer['status']?.toString() ?? 'pending',
-                                    customerName: offer['customer_name']?.toString() ?? '',
-                                    customerProfilePic: offer['customer_profile_pic']?.toString() ?? '',
-                                    deliveryDate: offer['delivery_date']?.toString() ?? '',
-                                    message: offer['message']?.toString() ?? '', 
+                              ...offers.reversed.map((offer) => OfferWidget(
+                                    productName:
+                                        offer['request_title']?.toString() ??
+                                            '',
+                                    productDescription:
+                                        offer['request_description']
+                                                ?.toString() ??
+                                            '',
+                                    initialPrice:
+                                        (offer['request_initial_price'] as num?)
+                                                ?.toDouble() ??
+                                            0.0,
+                                    proposedPrice:
+                                        (offer['proposed_price'] as num?)
+                                                ?.toDouble() ??
+                                            0.0,
+                                    status: offer['status']?.toString() ??
+                                        'pending',
+                                    customerName:
+                                        offer['customer_name']?.toString() ??
+                                            '',
+                                    customerProfilePic:
+                                        offer['customer_profile_pic']
+                                                ?.toString() ??
+                                            '',
+                                    deliveryDate:
+                                        offer['delivery_date']?.toString() ??
+                                            '',
+                                    message: offer['message']?.toString() ?? '',
                                     supplier_name: '',
-                              
                                   )),
                               SizedBox(height: 100),
                             ],

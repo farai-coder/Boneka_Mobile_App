@@ -1,9 +1,11 @@
 import 'package:boneka/backend/api_requests/_/api_manager.dart';
 import 'package:boneka/backend/api_requests/_/api_manager.dart';
+import 'package:boneka/flutter_flow/flutter_flow_icon_button.dart';
+import 'dart:typed_data'; // Add this import for Uint8List
 
 import '/backend/api_requests/api_calls.dart';
 import '/components/app_bar/app_bar_widget.dart';
-import '/components/customer_nav_bar/customer_nav_bar_widget.dart';
+// import '/components/customer_nav_bar/customer_nav_bar_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -17,11 +19,6 @@ import 'package:provider/provider.dart';
 import 'profile_model.dart';
 export 'profile_model.dart';
 
-/// include the app bar and the navbar from the previous home page like the
-/// app bar has notification bell, theme switcher and log out button and on
-/// navbar its suppose to show home, myrequest, tracking and profile but the
-/// tab for this page is profile , create a profile screen personal profile
-/// and user can also add a business account
 class ProfileWidget extends StatefulWidget {
   const ProfileWidget({super.key});
 
@@ -46,7 +43,6 @@ class _ProfileWidgetState extends State<ProfileWidget> {
   @override
   void dispose() {
     _model.dispose();
-
     super.dispose();
   }
 
@@ -79,6 +75,60 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          // Added back button row here
+                          Padding(
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                                16.0, 16.0, 16.0, 0.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                FlutterFlowIconButton(
+                                  borderRadius: 20.0,
+                                  borderWidth: 1.0,
+                                  buttonSize: 40.0,
+                                  fillColor: FlutterFlowTheme.of(context)
+                                      .secondaryBackground,
+                                  icon: Icon(
+                                    Icons.arrow_back_rounded,
+                                    color: FlutterFlowTheme.of(context)
+                                        .secondaryText,
+                                    size: 24.0,
+                                  ),
+                                  onPressed: () {
+                                    // Get the path of the previous page from your app state
+                                    final previousPagePath =
+                                        FFAppState().customerPagePath;
+
+                                    if (previousPagePath.isNotEmpty) {
+                                      // Navigate back to the stored page
+                                      context.go(previousPagePath);
+                                    } else {
+                                      // If the path is empty, default to the home page or a safe route
+                                      context.go('/home');
+                                    }
+                                  },
+                                ),
+                                // Added logout button from app bar
+                                FlutterFlowIconButton(
+                                  borderRadius: 20.0,
+                                  buttonSize: 40.0,
+                                  fillColor:
+                                      FlutterFlowTheme.of(context).accent1,
+                                  icon: Icon(
+                                    Icons.logout_rounded,
+                                    color: FlutterFlowTheme.of(context).primary,
+                                    size: 20.0,
+                                  ),
+                                 onPressed: () async {
+                                    // Call the logout function from FFAppState to clear user data.
+                                    await FFAppState().logout();
+                                    // Navigate to the Login page.
+                                    context.pushNamed(LoginWidget.routeName);
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
                                 24.0, 24.0, 24.0, 0.0),
@@ -96,116 +146,179 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                   children: [
                                     Stack(
                                       children: [
-                                 FutureBuilder<ApiCallResponse>(
-  future: BonekaGroup.getProfilePicCall.call(),
-  builder: (context, snapshot) {
-    if (!snapshot.hasData) {
-      return Center(
-        child: SizedBox(
-          width: 50.0,
-          height: 50.0,
-          child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(
-              FlutterFlowTheme.of(context).primary,
-            ),
-          ),
-        ),
-      );
-    }
+                                        FutureBuilder<ApiCallResponse>(
+                                          future: BonekaGroup.getProfilePicCall
+                                              .call(),
+                                          builder: (context, snapshot) {
+                                            if (!snapshot.hasData) {
+                                              return Center(
+                                                child: SizedBox(
+                                                  width: 50.0,
+                                                  height: 50.0,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                    valueColor:
+                                                        AlwaysStoppedAnimation<
+                                                            Color>(
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .primary,
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }
 
-    return InkWell(
-      splashColor: Colors.transparent,
-      focusColor: Colors.transparent,
-      hoverColor: Colors.transparent,
-      highlightColor: Colors.transparent,
-      onTap: () async {
-        final selectedMedia = await selectMediaWithSourceBottomSheet(
-          context: context,
-          allowPhoto: true,
-        );
+                                            return InkWell(
+                                              splashColor: Colors.transparent,
+                                              focusColor: Colors.transparent,
+                                              hoverColor: Colors.transparent,
+                                              highlightColor:
+                                                  Colors.transparent,
+                                              onTap: () async {
+                                                final selectedMedia =
+                                                    await selectMediaWithSourceBottomSheet(
+                                                  context: context,
+                                                  allowPhoto: true,
+                                                );
 
-        if (selectedMedia != null &&
-            selectedMedia.every((m) => validateFileFormat(m.storagePath, context))) {
-          safeSetState(() => _model.isDataUploading_uploadedImage = true);
+                                                if (selectedMedia != null &&
+                                                    selectedMedia.every((m) =>
+                                                        validateFileFormat(
+                                                            m.storagePath,
+                                                            context))) {
+                                                  safeSetState(() => _model
+                                                          .isDataUploading_uploadedImage =
+                                                      true);
 
-          var selectedUploadedFiles = <FFUploadedFile>[];
-          try {
-            selectedUploadedFiles = selectedMedia.map((m) => FFUploadedFile(
-                  name: m.storagePath.split('/').last,
-                  bytes: m.bytes,
-                  height: m.dimensions?.height,
-                  width: m.dimensions?.width,
-                  blurHash: m.blurHash,
-                )).toList();
-          } finally {
-            _model.isDataUploading_uploadedImage = false;
-          }
+                                                  var selectedUploadedFiles =
+                                                      <FFUploadedFile>[];
+                                                  try {
+                                                    selectedUploadedFiles =
+                                                        selectedMedia
+                                                            .map((m) =>
+                                                                FFUploadedFile(
+                                                                  name: m
+                                                                      .storagePath
+                                                                      .split(
+                                                                          '/')
+                                                                      .last,
+                                                                  bytes:
+                                                                      m.bytes,
+                                                                  height: m
+                                                                      .dimensions
+                                                                      ?.height,
+                                                                  width: m
+                                                                      .dimensions
+                                                                      ?.width,
+                                                                  blurHash: m
+                                                                      .blurHash,
+                                                                ))
+                                                            .toList();
+                                                  } finally {
+                                                    _model.isDataUploading_uploadedImage =
+                                                        false;
+                                                  }
 
-          if (selectedUploadedFiles.length == selectedMedia.length) {
-            safeSetState(() {
-              _model.uploadedLocalFile_uploadedImage = selectedUploadedFiles.first;
-            });
+                                                  if (selectedUploadedFiles
+                                                          .length ==
+                                                      selectedMedia.length) {
+                                                    safeSetState(() {
+                                                      _model.uploadedLocalFile_uploadedImage =
+                                                          selectedUploadedFiles
+                                                              .first;
+                                                    });
 
-            // Upload image
-            _model.apiResultm2t = await BonekaGroup.postProfilePicCall.call(
-              image: _model.uploadedLocalFile_uploadedImage,
-            );
+                                                    // Upload image
+                                                    _model.apiResultm2t =
+                                                        await BonekaGroup
+                                                            .postProfilePicCall
+                                                            .call(
+                                                      image: _model
+                                                          .uploadedLocalFile_uploadedImage,
+                                                    );
 
-            // If successful, update FFAppState().currentUser?.profileImage
-            final newImagePath = _model.apiResultm2t?.jsonBody['profileImage'];
-            if (newImagePath != null && newImagePath is String) {
-              FFAppState().updateUser((user) => user.copyWith(profileImage: newImagePath));
-            }
-          } else {
-            safeSetState(() {});
-            return;
-          }
-        }
-      },
-      child: Builder(
-        builder: (context) {
-          final imageUrl = FFAppState().currentUser?.profileImage;
-          final displayName = FFAppState().currentUser?.name ?? '';
+                                                    // If successful, update FFAppState().currentUser?.profileImage
+                                                    final newImagePath = _model
+                                                            .apiResultm2t
+                                                            ?.jsonBody[
+                                                        'profileImage'];
+                                                    if (newImagePath != null &&
+                                                        newImagePath
+                                                            is String) {
+                                                      FFAppState().updateUser(
+                                                          (user) => user.copyWith(
+                                                              profileImage:
+                                                                  newImagePath));
+                                                    }
+                                                  } else {
+                                                    safeSetState(() {});
+                                                    return;
+                                                  }
+                                                }
+                                              },
+                                              child: Builder(
+                                                builder: (context) {
+                                                  final imageUrl = FFAppState()
+                                                      .currentUser
+                                                      ?.profileImage;
+                                                  final displayName =
+                                                      FFAppState()
+                                                              .currentUser
+                                                              ?.name ??
+                                                          '';
 
-          if (imageUrl == null || imageUrl.isEmpty) {
-            // Show first character of username if image is not set
-            return Container(
-              width: 120.0,
-              height: 120.0,
-              decoration: BoxDecoration(
-                color: FlutterFlowTheme.of(context).accent1,
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: TextStyle(
-                  fontSize: 40,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            );
-          }
+                                                  if (imageUrl == null ||
+                                                      imageUrl.isEmpty) {
+                                                    // Show first character of username if image is not set
+                                                    return Container(
+                                                      width: 120.0,
+                                                      height: 120.0,
+                                                      decoration: BoxDecoration(
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .accent1,
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                      alignment:
+                                                          Alignment.center,
+                                                      child: Text(
+                                                        displayName.isNotEmpty
+                                                            ? displayName[0]
+                                                                .toUpperCase()
+                                                            : '?',
+                                                        style: TextStyle(
+                                                          fontSize: 40,
+                                                          color: Colors.white,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }
 
-          return Container(
-            width: 120.0,
-            height: 120.0,
-            decoration: BoxDecoration(
-              color: FlutterFlowTheme.of(context).accent1,
-              image: DecorationImage(
-                fit: BoxFit.cover,
-                image: NetworkImage(imageUrl),
-              ),
-              shape: BoxShape.circle,
-            ),
-          );
-        },
-      ),
-    );
-  },
-),
-
+                                                  return Container(
+                                                    width: 120.0,
+                                                    height: 120.0,
+                                                    decoration: BoxDecoration(
+                                                      color:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .accent1,
+                                                      image: DecorationImage(
+                                                        fit: BoxFit.cover,
+                                                        image: NetworkImage(
+                                                            imageUrl),
+                                                      ),
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            );
+                                          },
+                                        ),
                                         Align(
                                           alignment:
                                               AlignmentDirectional(1.0, 1.0),
@@ -217,7 +330,6 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                     MediaSource.photoGallery,
                                                 multiImage: false,
                                               );
-
                                               if (selectedMedia != null &&
                                                   selectedMedia.isNotEmpty) {
                                                 // Optionally upload or store the image
@@ -227,11 +339,9 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                       .first.storagePath,
                                                   selectedMedia.first.bytes,
                                                 );
-
                                                 if (uploadedFile != null) {
                                                   setState(() {
-                                                    
-                                                        uploadedFile; // or store in AppState
+                                                    uploadedFile; // or store in AppState
                                                   });
                                                 }
                                               }
@@ -259,7 +369,6 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                             ),
                                           ),
                                         ),
-
                                       ],
                                     ),
                                     Column(
@@ -271,7 +380,6 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                           future:
                                               BonekaGroup.getUserCall.call(),
                                           builder: (context, snapshot) {
-                                            // Customize what your widget looks like when it's loading.
                                             if (!snapshot.hasData) {
                                               return Center(
                                                 child: SizedBox(
@@ -322,14 +430,12 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                             .fontStyle,
                                                   ),
                                             );
-
                                           },
                                         ),
                                         FutureBuilder<ApiCallResponse>(
                                           future:
                                               BonekaGroup.getUserCall.call(),
                                           builder: (context, snapshot) {
-                                            // Customize what your widget looks like when it's loading.
                                             if (!snapshot.hasData) {
                                               return Center(
                                                 child: SizedBox(
@@ -387,7 +493,6 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                                 .fontStyle,
                                                       ),
                                             );
-
                                           },
                                         ),
                                         Container(
@@ -1536,6 +1641,139 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                               ],
                                             ),
                                           ),
+                                          InkWell(
+                                            splashColor: Colors.transparent,
+                                            focusColor: Colors.transparent,
+                                            hoverColor: Colors.transparent,
+                                            highlightColor: Colors.transparent,
+                                            onTap: () {
+                                              // Theme switching logic - doesn't navigate anywhere
+                                              if (Theme.of(context)
+                                                      .brightness ==
+                                                  Brightness.light) {
+                                                FlutterFlowTheme.of(context)
+                                                    .setDarkMode();
+                                              } else {
+                                                FlutterFlowTheme.of(context)
+                                                    .setLightMode();
+                                              }
+                                            },
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.max,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.max,
+                                                  children: [
+                                                    Container(
+                                                      width: 48.0,
+                                                      height: 48.0,
+                                                      decoration: BoxDecoration(
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .accent1,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(12.0),
+                                                      ),
+                                                      child: Align(
+                                                        alignment:
+                                                            AlignmentDirectional(
+                                                                0.0, 0.0),
+                                                        child: Icon(
+                                                          Icons
+                                                              .brightness_6_outlined, // Changed to theme icon
+                                                          color: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .primary,
+                                                          size: 24.0,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Column(
+                                                      mainAxisSize:
+                                                          MainAxisSize.max,
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      children: [
+                                                        Text(
+                                                          'App Theme', // Changed from 'About'
+                                                          style: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .bodyLarge
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .inter(
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyLarge
+                                                                      .fontStyle,
+                                                                ),
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .secondaryText,
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w500,
+                                                              ),
+                                                        ),
+                                                        Text(
+                                                          'Change light/dark mode', // Changed from 'System information'
+                                                          style: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .bodySmall
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .inter(
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodySmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodySmall
+                                                                      .fontStyle,
+                                                                ),
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .secondaryText,
+                                                                letterSpacing:
+                                                                    0.0,
+                                                              ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ].divide(
+                                                      SizedBox(width: 16.0)),
+                                                ),
+                                                // Removed the chevron right icon since we're not navigating
+                                                Icon(
+                                                  Theme.of(context)
+                                                              .brightness ==
+                                                          Brightness.light
+                                                      ? Icons.dark_mode_outlined
+                                                      : Icons
+                                                          .light_mode_outlined,
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .secondaryText,
+                                                  size: 20.0,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
                                           Divider(
                                             thickness: 1.0,
                                             color: FlutterFlowTheme.of(context)
@@ -1676,6 +1914,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                         SizedBox(width: 16.0)),
                                                   ),
                                                 ),
+                                                
                                                 Icon(
                                                   Icons.chevron_right_rounded,
                                                   color: FlutterFlowTheme.of(
@@ -1687,7 +1926,9 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                             ),
                                           ),
                                         ].divide(SizedBox(height: 16.0)),
+                                        
                                       ),
+                                      
                                     ),
                                   ].divide(SizedBox(height: 20.0)),
                                 ),
@@ -1698,13 +1939,13 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       ),
                     ),
                   ),
-                  wrapWithModel(
-                    model: _model.customerNavBarModel,
-                    updateCallback: () => safeSetState(() {}),
-                    child: CustomerNavBarWidget(
-                      page: 'profile',
-                    ),
-                  ),
+                  // wrapWithModel(
+                  //   model: _model.customerNavBarModel,
+                  //   updateCallback: () => safeSetState(() {}),
+                  //   child: CustomerNavBarWidget(
+                  //     page: 'profile',
+                  //   ),
+                  // ),
                 ],
               ),
             ],
@@ -1713,6 +1954,6 @@ class _ProfileWidgetState extends State<ProfileWidget> {
       ),
     );
   }
-  
+
   Future uploadData(String storagePath, Uint8List bytes) async {}
 }

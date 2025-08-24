@@ -21,6 +21,7 @@ class SuppliersViewedWidget extends StatefulWidget {
 class _SuppliersViewedWidgetState extends State<SuppliersViewedWidget> {
   late SuppliersViewedModel _model;
   List<dynamic> requests = [];
+  Map<String, int> offerCounts = {}; // To store offer counts for each request
   bool isLoading = true;
 
   @override
@@ -54,17 +55,43 @@ class _SuppliersViewedWidgetState extends State<SuppliersViewedWidget> {
         setState(() {
           requests = response.jsonBody.reversed.toList();
           isLoading = false;
-          //print('Number of requests: ${requests.length}');
-          // if (requests.isNotEmpty) {
-          //   print('First request data: ${requests[0]}');
-          // }
         });
+
+        // Fetch offer counts for each request
+        await _fetchOfferCounts();
       }
     } catch (e) {
       if (mounted) {
         setState(() => isLoading = false);
       }
-      //print('Error fetching requests: $e');
+    }
+  }
+
+  Future<void> _fetchOfferCounts() async {
+    final counts = <String, int>{};
+
+    for (var request in requests.cast<Map<String, dynamic>>()) {
+      final requestId = request['id']?.toString() ?? '';
+      if (requestId.isEmpty) continue;
+
+      try {
+        final response =
+            await GetOffersByRequestCall().call(requestId: requestId);
+        if (response.succeeded && response.jsonBody != null) {
+          final offers = response.jsonBody as List<dynamic>;
+          counts[requestId] = offers.length;
+        } else {
+          counts[requestId] = 0;
+        }
+      } catch (e) {
+        counts[requestId] = 0;
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        offerCounts = counts;
+      });
     }
   }
 
@@ -83,6 +110,7 @@ class _SuppliersViewedWidgetState extends State<SuppliersViewedWidget> {
     final imagePath = request['image_path']?.toString() ?? '';
     final quantity = request['quantity']?.toString() ?? '0';
     final requestId = request['id']?.toString() ?? '';
+    final offerCount = offerCounts[requestId] ?? 0;
 
     return Card(
       elevation: 2,
@@ -103,42 +131,24 @@ class _SuppliersViewedWidgetState extends State<SuppliersViewedWidget> {
               'requestId': serializeParam(requestId, ParamType.String),
             },
           );
-          //print('request id in supplier viewed $requestId');
         },
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header with suppliers viewed
+              // Header with offer count
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Suppliers viewed',
+                    'Offers received',
                     style: theme.bodySmall.copyWith(
                       color: theme.secondaryText,
                       fontFamily: 'Inter',
                     ),
                   ),
-                  Container(
-                    width: 80,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: theme.accent1.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Center(
-                      child: Text(
-                        'Suppliers', // Replace with actual count if available
-                        style: theme.bodySmall.copyWith(
-                          color: theme.primaryText,
-                          fontFamily: 'Inter',
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ),
+                  if (offerCount > 0) _buildOfferCountBadge(offerCount, theme),
                 ],
               ),
               const SizedBox(height: 12),
@@ -201,7 +211,7 @@ class _SuppliersViewedWidgetState extends State<SuppliersViewedWidget> {
                     decoration: BoxDecoration(
                       color: theme.accent1.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(12),
-                       border: Border.all(
+                      border: Border.all(
                         color: theme.accent1,
                         width: 1,
                       ),
@@ -213,9 +223,7 @@ class _SuppliersViewedWidgetState extends State<SuppliersViewedWidget> {
                         fontFamily: 'Inter',
                         fontWeight: FontWeight.w600,
                       ),
-                      
                     ),
-                    
                   ),
 
                   // Price
@@ -225,7 +233,7 @@ class _SuppliersViewedWidgetState extends State<SuppliersViewedWidget> {
                     decoration: BoxDecoration(
                       color: theme.accent1.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(12),
-                       border: Border.all(
+                      border: Border.all(
                         color: theme.accent1,
                         width: 1,
                       ),
@@ -283,6 +291,28 @@ class _SuppliersViewedWidgetState extends State<SuppliersViewedWidget> {
     );
   }
 
+  Widget _buildOfferCountBadge(int count, FlutterFlowTheme theme) {
+    return Container(
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        color: theme.primary, // Use primary color for the badge
+        shape: BoxShape.circle,
+      ),
+      child: Center(
+        child: Text(
+          count.toString(),
+          style: theme.bodySmall.copyWith(
+            color: Colors.white,
+            fontFamily: 'Inter',
+            fontWeight: FontWeight.w600,
+            fontSize: 12,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = FlutterFlowTheme.of(context);
@@ -295,7 +325,7 @@ class _SuppliersViewedWidgetState extends State<SuppliersViewedWidget> {
       );
     }
 
-if (requests.isEmpty) {
+    if (requests.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -337,7 +367,6 @@ if (requests.isEmpty) {
               ),
             ),
             const SizedBox(height: 24),
-            
           ],
         ),
       );

@@ -42,6 +42,11 @@ class _MyOrdersWidgetState extends State<MyOrdersWidget> {
     super.initState();
     _model = createModel(context, () => MyOrdersModel());
     final userId = FFAppState().currentUser?.userId;
+     // The state update must be inside the callback function
+    FFAppState().update(() {
+      FFAppState().supplierPagePath = MyOrdersWidget.routePath;
+    });
+
   }
 
   @override
@@ -183,7 +188,8 @@ class _MyOrdersWidgetState extends State<MyOrdersWidget> {
                     return SingleChildScrollView(
                       child: Column(
                         children: [
-                          ...orders.map((order) => SupplierOrderWidget(
+                          ...orders.reversed.map((order) => SupplierOrderWidget(
+                                // Add .reversed here
                                 orderId: order['order_id']?.toString(),
                                 orderNumber: order['order_number']?.toString(),
                                 description:
@@ -194,8 +200,13 @@ class _MyOrdersWidgetState extends State<MyOrdersWidget> {
                                 status: order['status']?.toString(),
                                 customerName:
                                     order['customer_name']?.toString(),
+                                customerPhone:
+                                    order['customer_phone_number']?.toString(),
+                                customerImage:
+                                    order['customer_profile_pic_path']
+                                        ?.toString(),
                               )),
-                          SizedBox(height: 100),
+                          const SizedBox(height: 100),
                         ],
                       ),
                     );

@@ -20,7 +20,6 @@ class AppBarWidget extends StatefulWidget {
 class _AppBarWidgetState extends State<AppBarWidget> {
   late AppBarModel _model;
   final int notificationCount = 0; // Example large number
-  // Added this line to control visibility
 
   @override
   void setState(VoidCallback callback) {
@@ -113,96 +112,90 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                 Row(
                   mainAxisSize: MainAxisSize.max,
                   children: [
-                  Container(
-  width: 40.0,
-  height: 40.0,
-  child: Stack(
-    clipBehavior: Clip.none,
-    children: [
-      Align(
-        alignment: Alignment.center,
-        child: FlutterFlowIconButton(
-          borderRadius: 20.0,
-          buttonSize: 40.0,
-          fillColor: theme.accent1,
-          icon: Icon(
-            Icons.notifications_outlined,
-            color: theme.primary,
-            size: 20.0,
-          ),
-          onPressed: () async {
-            context.pushNamed(NotificationsWidget.routeName);
-          },
-        ),
-      ),
-      if (shouldShowBadge) // Conditional rendering here
-        Positioned(
-          right: -6,
-          top: -6,
-          child: Container(
-            width: badgeSize,
-            height: badgeSize,
-            constraints: BoxConstraints(
-              minWidth: badgeSize,
-              minHeight: badgeSize,
-            ),
-            padding: EdgeInsets.symmetric(horizontal: 4.0),
-            decoration: BoxDecoration(
-              color: theme.error,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: theme.error.withOpacity(0.3),
-                  blurRadius: 4,
-                  spreadRadius: 1,
-                  offset: Offset(0, 2),
-                )
-              ],
-            ),
-            child: Center(
-              child: Text(
-                displayCount,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
-                  fontSize: fontSize,
-                  fontWeight: FontWeight.bold,
-                  color: theme.primaryBackground,
-                  height: 1.2,
-                ),
-              ),
-            ),
-          ),
-        ),
-    ],
-  ),
-),
-                    SizedBox(width: 12.0),
-                    FlutterFlowIconButton(
-                      borderRadius: 20.0,
-                      buttonSize: 40.0,
-                      fillColor: theme.accent1,
-                      icon: Icon(
-                        Icons.brightness_6_outlined,
-                        color: theme.primary,
-                        size: 20.0,
+                    Container(
+                      width: 40.0,
+                      height: 40.0,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Align(
+                            alignment: Alignment.center,
+                            child: FlutterFlowIconButton(
+                              borderRadius: 20.0,
+                              buttonSize: 40.0,
+                              fillColor: theme.accent1,
+                              icon: Icon(
+                                Icons.chat_bubble_outline_outlined,
+                                color: theme.primary,
+                                size: 20.0,
+                              ),
+                              onPressed: () async {
+                                context
+                                    .pushNamed(NotificationsWidget.routeName);
+                              },
+                            ),
+                          ),
+                          if (shouldShowBadge)
+                            Positioned(
+                              right: -6,
+                              top: -6,
+                              child: Container(
+                                width: badgeSize,
+                                height: badgeSize,
+                                constraints: BoxConstraints(
+                                  minWidth: badgeSize,
+                                  minHeight: badgeSize,
+                                ),
+                                padding: EdgeInsets.symmetric(horizontal: 4.0),
+                                decoration: BoxDecoration(
+                                  color: theme.error,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: theme.error.withOpacity(0.3),
+                                      blurRadius: 4,
+                                      spreadRadius: 1,
+                                      offset: Offset(0, 2),
+                                    )
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    displayCount,
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.inter(
+                                      fontSize: fontSize,
+                                      fontWeight: FontWeight.bold,
+                                      color: theme.primaryBackground,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                      onPressed: () {
-                        print('Theme switcher pressed');
-                      },
                     ),
                     SizedBox(width: 12.0),
+                    // Hamburger menu (3 dots) with conditional navigation
                     FlutterFlowIconButton(
                       borderRadius: 20.0,
                       buttonSize: 40.0,
                       fillColor: theme.accent1,
                       icon: Icon(
-                        Icons.logout_rounded,
+                        Icons.more_vert,
                         color: theme.primary,
                         size: 20.0,
                       ),
-                      onPressed: () async {
-                        context.pushNamed(LoginWidget.routeName);
-                      },
+                     onPressed: () async {
+
+                          if (FFAppState().isPersonalAccount == true) {
+                            context.pushNamed(ProfileWidget.routeName);
+                          } else {
+                            context.pushNamed(BusinessProfileWidget.routeName);
+                          }
+                          print('current page: ${FFAppState().currentPagePath}');
+                        }
                     ),
                   ],
                 ),

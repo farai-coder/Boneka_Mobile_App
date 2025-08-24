@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:boneka/nav_bar_pages/customer_delivery.dart';
 import 'package:boneka/nav_bar_pages/customer_requests/customer_requests_widget.dart';
+import 'package:boneka/nav_bar_pages/supplierDelivery.dart';
+import 'package:boneka/utils/edit_product.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:page_transition/page_transition.dart';
@@ -108,6 +111,11 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           path: BrowseItemsWidget.routePath,
           builder: (context, params) => BrowseItemsWidget(),
         ),
+        //  FFRoute(
+        //   name: BrowseItemToRequestWidget.routeName,
+        //   path: BrowseItemToRequestWidget.routePath,
+        //   builder: (context, params) => BrowseItemToRequestWidget(),
+        // ),
         FFRoute(
           name: OffersWidget.routeName,
           path: OffersWidget.routePath,
@@ -118,11 +126,11 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           path: CustomerOrdersWidget.routePath,
           builder: (context, params) => CustomerOrdersWidget(),
         ),
-        // FFRoute(
-        //   name: CustomerRequestsWidget.routeName,
-        //   path: CustomerRequestsWidget.routePath,
-        //   builder: (context, params) => CustomerRequestsWidget(),
-        // ),
+        FFRoute(
+          name: MyDeliveriesWidget.routeName,
+          path: MyDeliveriesWidget.routePath,
+          builder: (context, params) => MyDeliveriesWidget(),
+        ),
         FFRoute(
           name: CustomerRequestsWidget.routeName,
           path: CustomerRequestsWidget.routePath,
@@ -253,6 +261,21 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           path: PersonalInformationWidget.routePath,
           builder: (context, params) => PersonalInformationWidget(),
         ),
+        FFRoute(
+          name: SupplierDeliveriesWidget.routeName,
+          path: SupplierDeliveriesWidget.routePath,
+          builder: (context, params) => SupplierDeliveriesWidget(),
+        ),
+         FFRoute(
+          name: EditProductWidget.routeName,
+          path: EditProductWidget.routePath,
+          builder: (context, params) => EditProductWidget(name: '', 
+          description: '', 
+          price: 0.0,
+           quantity: 0, 
+           category: ''),
+        ),
+        
         FFRoute(
           name: CounterNegotiationWidget.routeName,
           path: CounterNegotiationWidget.routePath,

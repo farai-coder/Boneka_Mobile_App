@@ -1,3 +1,4 @@
+import 'package:boneka/authentication/login/login_model.dart';
 import 'package:boneka/components/suppliers_viewed/suppliers_viewed_model.dart';
 import 'package:boneka/nav_bar_pages/customer_requests/customer_requests_widget.dart';
 
@@ -26,7 +27,6 @@ class HomeWidget extends StatefulWidget {
 
   static String routeName = 'Home';
   static String routePath = '/home';
-  
 
   @override
   State<HomeWidget> createState() => _HomeWidgetState();
@@ -36,13 +36,19 @@ class _HomeWidgetState extends State<HomeWidget> {
   late HomeModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
-  
+
   bool refreshTrigger = false;
-  
+
   @override
   void initState() {
     super.initState();
     _model = createModel(context, () => HomeModel());
+    // The state update must be inside the callback function
+    FFAppState().update(() {
+      FFAppState().customerPagePath = HomeWidget.routePath;
+    });
+
+    // print('checking the user in hive: ${FFAppState().getUserFromHive()}');
   }
 
   @override
@@ -51,7 +57,6 @@ class _HomeWidgetState extends State<HomeWidget> {
 
     super.dispose();
   }
-  
 
   @override
   Widget build(BuildContext context) {
@@ -79,122 +84,7 @@ class _HomeWidgetState extends State<HomeWidget> {
                   child: Column(
                     mainAxisSize: MainAxisSize.max,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.max,
-                        children: [
-                          // Post Request Button
-                          Expanded(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: FlutterFlowTheme.of(context)
-                                        .primary
-                                        .withOpacity(0.2),
-                                    blurRadius: 8,
-                                    offset: Offset(0, 2),
-                                  )
-                                ],
-                              ),
-                              child: FFButtonWidget(
-                                onPressed: () async {
-                                  final result = await context
-                                      .pushNamed(PostRequestWidget.routeName);
-                                  if (result == true) {
-                                    setState(() {
-                                      _model.suppliersViewedModel = createModel(
-                                        context,
-                                        () => SuppliersViewedModel(),
-                                      );
-                                      refreshTrigger = !refreshTrigger;
-                                    });
-                                  }
-                                },
-                                text: 'Post Request',
-                                icon: Icon(
-                                  Icons.add_rounded,
-                                  size: 20,
-                                ),
-                                options: FFButtonOptions(
-                                  width: double.infinity,
-                                  height: 52,
-                                  padding: EdgeInsets.symmetric(horizontal: 20),
-                                  iconPadding: EdgeInsets.only(right: 8),
-                                  iconColor: Colors.white,
-                                  color: FlutterFlowTheme.of(context).primary,
-                                  textStyle: GoogleFonts.interTight(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                    letterSpacing: 0.5,
-                                  ),
-                                  elevation: 0,
-                                  borderSide: BorderSide.none,
-                                  borderRadius: BorderRadius.circular(12),
-                                  hoverColor: FlutterFlowTheme.of(context)
-                                      .primary
-                                      .withOpacity(0.9),
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          SizedBox(width: 16),
-
-                          // Browse Items Button
-                          Expanded(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.05),
-                                    blurRadius: 8,
-                                    offset: Offset(0, 2),
-                                  )
-                                ],
-                              ),
-                              child: FFButtonWidget(
-                                onPressed: () async {
-                                  context
-                                      .pushNamed(BrowseItemsWidget.routeName);
-                                },
-                                text: 'Browse Items',
-                                icon: Icon(
-                                  Icons.search_rounded,
-                                  size: 20,
-                                ),
-                                options: FFButtonOptions(
-                                  width: double.infinity,
-                                  height: 52,
-                                  padding: EdgeInsets.symmetric(horizontal: 20),
-                                  iconPadding: EdgeInsets.only(right: 8),
-                                  iconColor:
-                                      FlutterFlowTheme.of(context).primary,
-                                  color: Colors.white,
-                                  textStyle: GoogleFonts.interTight(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: FlutterFlowTheme.of(context).primary,
-                                    letterSpacing: 0.5,
-                                  ),
-                                  elevation: 0,
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context)
-                                        .primary
-                                        .withOpacity(0.3),
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
-                                  hoverColor: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                      
                       Align(
                         alignment: AlignmentDirectional(0, 0),
                         child: Padding(
@@ -252,30 +142,17 @@ class _HomeWidgetState extends State<HomeWidget> {
                           focusColor: Colors.transparent,
                           hoverColor: Colors.transparent,
                           highlightColor: Colors.transparent,
-                          // onTap: () async {
-                          //   await context.pushNamed(
-                          //     CustomerRequestsWidget.routeName,
-                          //     queryParameters: {
-                          //       'requestId': serializeParam(
-                          //         'your-actual-request-id-here', // Replace with actual request ID
-                          //         ParamType.String,
-                          //       ),
-                          //     },
-                          //   );
-                          // },
+                          
                           child: wrapWithModel(
                             model: _model.suppliersViewedModel,
                             updateCallback: () => safeSetState(() {}),
                             child: SuppliersViewedWidget(
-                              refreshTrigger: refreshTrigger,),
+                              refreshTrigger: refreshTrigger,
+                            ),
                           ),
                         ),
                       ),
-                      // wrapWithModel(
-                      //   model: _model.noActivityFoundModel,
-                      //   updateCallback: () => safeSetState(() {}),
-                      //   child: NoActivityFoundWidget(),
-                      // ),
+                     
                     ]
                         .divide(SizedBox(height: 16))
                         .addToStart(SizedBox(height: 16))

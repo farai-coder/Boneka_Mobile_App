@@ -44,6 +44,9 @@ class _MyRequestsWidgetState extends State<MyRequestsWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => MyRequestsModel());
+    FFAppState().update(() {
+      FFAppState().currentPagePath = MyRequestsWidget.routePath;
+    });
   }
 
   @override

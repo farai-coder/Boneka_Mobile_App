@@ -1,3 +1,5 @@
+import 'package:boneka/flutter_flow/flutter_flow_icon_button.dart';
+
 import '/components/app_bar/app_bar_widget.dart';
 import '/components/business_nav_bar/business_nav_bar_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -81,6 +83,66 @@ class _BusinessProfileWidgetState extends State<BusinessProfileWidget> {
                           child: Column(
                             mainAxisSize: MainAxisSize.max,
                             children: [
+                              Padding(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                    16.0, 16.0, 16.0, 0.0),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    FlutterFlowIconButton(
+                                      borderRadius: 20.0,
+                                      borderWidth: 1.0,
+                                      buttonSize: 40.0,
+                                      fillColor: FlutterFlowTheme.of(context)
+                                          .secondaryBackground,
+                                      icon: Icon(
+                                        Icons.arrow_back_rounded,
+                                        color: FlutterFlowTheme.of(context)
+                                            .secondaryText,
+                                        size: 24.0,
+                                      ),
+                                      // onPressed: () async {
+                                      //    context
+                                      //       .pushNamed(BusinessHomeWidget.routeName);
+                                      // },
+                                       onPressed: () {
+                                        // Get the path of the previous page from your app state
+                                        final previousPagePath =
+                                            FFAppState().supplierPagePath;
+
+                                        if (previousPagePath.isNotEmpty) {
+                                          // Navigate back to the stored page
+                                          context.go(previousPagePath);
+                                        } else {
+                                          // If the path is empty, default to the home page or a safe route
+                                          context.go('/businessHome');
+                                        }
+                                      },
+                                    ),
+                                    // Added logout button from app bar
+                                    FlutterFlowIconButton(
+                                      borderRadius: 20.0,
+                                      buttonSize: 40.0,
+                                      fillColor:
+                                          FlutterFlowTheme.of(context).accent1,
+                                      icon: Icon(
+                                        Icons.logout_rounded,
+                                        color: FlutterFlowTheme.of(context)
+                                            .primary,
+                                        size: 20.0,
+                                      ),
+                                      onPressed: () async {
+                                        // Call the logout function from FFAppState to clear user data.
+                                        await FFAppState().logout();
+                                        // Navigate to the Login page.
+                                        context
+                                            .pushNamed(LoginWidget.routeName);
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
                               Padding(
                                 padding: EdgeInsets.all(20.0),
                                 child: Container(
@@ -1431,7 +1493,7 @@ class _BusinessProfileWidgetState extends State<BusinessProfileWidget> {
                                                                   fontWeight: FlutterFlowTheme.of(
                                                                           context)
                                                                       .bodyLarge
-                                                                      .fontWeight,
+                                                                      .fontWeight, 
                                                                   fontStyle: FlutterFlowTheme.of(
                                                                           context)
                                                                       .bodyLarge
@@ -1478,13 +1540,13 @@ class _BusinessProfileWidgetState extends State<BusinessProfileWidget> {
                         ),
                       ),
                     ),
-                    wrapWithModel(
-                      model: _model.businessNavBarModel,
-                      updateCallback: () => safeSetState(() {}),
-                      child: BusinessNavBarWidget(
-                        page: 'BusinessProfile',
-                      ),
-                    ),
+                    // wrapWithModel(
+                    //   model: _model.businessNavBarModel,
+                    //   updateCallback: () => safeSetState(() {}),
+                    //   child: BusinessNavBarWidget(
+                    //     page: 'BusinessProfile',
+                    //   ),
+                    // ),
                   ],
                 ),
               ],

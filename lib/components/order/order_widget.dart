@@ -6,14 +6,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart'; // Import the intl package for date formatting
-
+import 'package:intl/intl.dart';
 import 'order_model.dart';
 export 'order_model.dart';
-
-// Assuming you have an API call for updating order status.
-// Make sure to replace 'backend/api_requests/api_calls.dart' with your actual path
-// and 'UpdateOrderStatusCall' with your actual API call class.
 import 'package:boneka/backend/api_requests/api_calls.dart';
 
 class OrderWidget extends StatefulWidget {
@@ -27,6 +22,10 @@ class OrderWidget extends StatefulWidget {
     required this.imagePath,
     required this.status,
     required this.customerName,
+    required this.supplierName,
+    required this.supplierImage,
+    required this.supplierRating,
+    required this.supplierPhone,
   });
 
   final String? orderId;
@@ -37,6 +36,10 @@ class OrderWidget extends StatefulWidget {
   final String? imagePath;
   final String? status;
   final String? customerName;
+  final String? supplierName;
+  final String? supplierImage;
+  final double? supplierRating;
+  final String? supplierPhone;
 
   @override
   State<OrderWidget> createState() => _OrderWidgetState();
@@ -44,7 +47,7 @@ class OrderWidget extends StatefulWidget {
 
 class _OrderWidgetState extends State<OrderWidget> {
   late OrderModel _model;
-  late String _currentStatus; // State variable to manage the order status
+  late String _currentStatus;
 
   @override
   void setState(VoidCallback callback) {
@@ -56,8 +59,7 @@ class _OrderWidgetState extends State<OrderWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => OrderModel());
-    _currentStatus =
-        widget.status ?? 'Unknown status'; // Initialize with passed status
+    _currentStatus = widget.status ?? 'Unknown status';
   }
 
   @override
@@ -68,7 +70,6 @@ class _OrderWidgetState extends State<OrderWidget> {
 
   @override
   Widget build(BuildContext context) {
-    // Attempt to parse the date string and format it
     String formattedDate = 'Unknown date';
     if (widget.date != null && widget.date!.isNotEmpty) {
       try {
@@ -79,29 +80,23 @@ class _OrderWidgetState extends State<OrderWidget> {
       }
     }
 
-    // Determine status badge color dynamically
     Color statusBackgroundColor;
     Color statusTextColor;
     switch (_currentStatus.toLowerCase()) {
       case 'placed':
-        statusBackgroundColor =
-            FlutterFlowTheme.of(context).tertiary; // Example: Blue for placed
+        statusBackgroundColor = FlutterFlowTheme.of(context).tertiary;
         statusTextColor = FlutterFlowTheme.of(context).info;
         break;
       case 'delivered':
-        statusBackgroundColor = FlutterFlowTheme.of(context)
-            .success; // Example: Green for delivered
+        statusBackgroundColor = FlutterFlowTheme.of(context).success;
         statusTextColor = FlutterFlowTheme.of(context).primaryBackground;
         break;
       case 'cancelled':
-        statusBackgroundColor =
-            FlutterFlowTheme.of(context).error; // Example: Red for cancelled
+        statusBackgroundColor = FlutterFlowTheme.of(context).error;
         statusTextColor = FlutterFlowTheme.of(context).primaryBackground;
         break;
-      // Add other statuses as needed (e.g., 'processing', 'shipped')
       default:
-        statusBackgroundColor =
-            FlutterFlowTheme.of(context).alternate; // Default grey
+        statusBackgroundColor = FlutterFlowTheme.of(context).alternate;
         statusTextColor = FlutterFlowTheme.of(context).secondaryText;
     }
 
@@ -123,311 +118,342 @@ class _OrderWidgetState extends State<OrderWidget> {
             mainAxisSize: MainAxisSize.max,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // --- Status Badge and Order Number Row (Top Section) ---
               Row(
-                mainAxisSize: MainAxisSize.max,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(
-                    child: Text(
-                      'Order #${widget.orderNumber ?? 'N/A'}',
-                      style: FlutterFlowTheme.of(context).titleMedium.override(
-                            font: GoogleFonts.interTight(
-                              fontWeight: FontWeight.w600,
-                              fontStyle: FlutterFlowTheme.of(context)
-                                  .titleMedium
-                                  .fontStyle,
-                            ),
-                            color: FlutterFlowTheme.of(context).secondaryText,
-                            letterSpacing: 0.0,
-                            fontWeight: FontWeight.w600,
-                            fontStyle: FlutterFlowTheme.of(context)
-                                .titleMedium
-                                .fontStyle,
-                          ),
-                    ),
+                  Text(
+                    'Order #${widget.orderNumber ?? 'N/A'}',
+                    style: FlutterFlowTheme.of(context).titleMedium.override(
+                          fontFamily: 'Inter',
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
-                  // --- Status Badge Container ---
                   Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: statusBackgroundColor, // Dynamic background color
+                      color: statusBackgroundColor,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      _currentStatus
-                          .toUpperCase(), // Display status in uppercase
-                      style: FlutterFlowTheme.of(context).bodySmall.override(
-                            font: GoogleFonts.inter(
-                              fontWeight: FontWeight.bold,
-                              fontStyle: FlutterFlowTheme.of(context)
-                                  .bodySmall
-                                  .fontStyle,
-                            ),
-                            color: statusTextColor, // Dynamic text color
-                            fontSize: 12,
-                            letterSpacing: 0.0,
-                            fontWeight: FontWeight.bold,
-                            fontStyle: FlutterFlowTheme.of(context)
-                                .bodySmall
-                                .fontStyle,
-                          ),
+                      _currentStatus.toUpperCase(),
+                      style: TextStyle(
+                        color: statusTextColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12), // Spacer below the first row
-
-              // --- Order Details (Image, Description, Date) ---
+              const SizedBox(height: 12),
               Row(
-                mainAxisSize: MainAxisSize.max,
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Image
                   Container(
-                    width: 60,
-                    height: 60,
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
+                      shape: BoxShape.circle,
                       color: FlutterFlowTheme.of(context).accent1,
-                      borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Align(
-                      alignment: const AlignmentDirectional(0, 0),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.network(
-                          widget.imagePath ??
-                              'https://via.placeholder.com/60', // Use imagePath from widget
-                          width: 60,
-                          height: 60,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
+                    child: widget.supplierImage != null &&
+                            widget.supplierImage!.isNotEmpty
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: Image.network(
+                              widget.supplierImage!,
+                              width: 40,
+                              height: 40,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Image.asset(
+                                  'assets/images/splash.png',
+                                  width: 40,
+                                  height: 40,
+                                  fit: BoxFit.cover,
+                                );
+                              },
+                            ),
+                          )
+                        : Image.asset(
+                            'assets/images/splash.png',
+                            width: 40,
+                            height: 40,
+                            fit: BoxFit.cover,
+                          ),
                   ),
-                  const SizedBox(width: 16), // Space between image and text
-
-                  // Order Description and Date
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          widget.description ?? 'No description',
-                          style: FlutterFlowTheme.of(context)
-                              .bodyMedium
-                              .override(
-                                font: GoogleFonts.inter(
-                                  fontWeight: FlutterFlowTheme.of(context)
-                                      .bodyMedium
-                                      .fontWeight,
-                                  fontStyle: FlutterFlowTheme.of(context)
-                                      .bodyMedium
-                                      .fontStyle,
-                                ),
-                                color:
-                                    FlutterFlowTheme.of(context).secondaryText,
-                                letterSpacing: 0.0,
-                                fontWeight: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .fontWeight,
-                                fontStyle: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .fontStyle,
-                              ),
+                          widget.supplierName ?? 'Supplier',
+                          style:
+                              FlutterFlowTheme.of(context).bodyMedium.override(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                         ),
-                        Padding(
-                          padding:
-                              const EdgeInsetsDirectional.fromSTEB(0, 4, 0, 0),
-                          child: Text(
-                            'Ordered on $formattedDate', // Use the formatted date
-                            style:
-                                FlutterFlowTheme.of(context).bodySmall.override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .secondaryText,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodySmall
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodySmall
-                                          .fontStyle,
-                                    ),
-                          ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.star,
+                              color: FlutterFlowTheme.of(context).warning,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              widget.supplierRating?.toStringAsFixed(1) ??
+                                  '0.0',
+                              style: FlutterFlowTheme.of(context).bodySmall,
+                            ),
+                            const SizedBox(width: 12),
+                            Icon(
+                              Icons.phone,
+                              color: FlutterFlowTheme.of(context).secondaryText,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              widget.supplierPhone ?? 'No phone',
+                              style: FlutterFlowTheme.of(context).bodySmall,
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
-
-              const SizedBox(height: 12), // Spacer before price and buttons
-
-              // --- Price and Action Buttons Row ---
+              const SizedBox(height: 16),
               Row(
-                mainAxisSize: MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '\$${widget.price ?? '0.00'}',
-                    style: FlutterFlowTheme.of(context).bodyMedium.override(
-                          font: GoogleFonts.inter(
-                            fontWeight: FontWeight.w600,
-                            fontStyle: FlutterFlowTheme.of(context)
-                                .bodyMedium
-                                .fontStyle,
-                          ),
-                          color: FlutterFlowTheme.of(context).primary,
-                          letterSpacing: 0.0,
-                          fontWeight: FontWeight.w600,
-                          fontStyle:
-                              FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                        ),
+                  Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: FlutterFlowTheme.of(context).accent1,
+                    ),
+                    child:
+                        widget.imagePath != null && widget.imagePath!.isNotEmpty
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.network(
+                                  widget.imagePath!,
+                                  width: 80,
+                                  height: 80,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Image.asset(
+                                      'assets/images/splash.png',
+                                      width: 80,
+                                      height: 80,
+                                      fit: BoxFit.cover,
+                                    );
+                                  },
+                                ),
+                              )
+                            : Image.asset(
+                                'assets/images/splash.png',
+                                width: 80,
+                                height: 80,
+                                fit: BoxFit.cover,
+                              ),
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.max,
-                    children: [
-                      // Only show Cancel button if status is not 'delivered' or 'cancelled'
-                      if (_currentStatus != 'delivered' &&
-                          _currentStatus != 'cancelled')
-                        FFButtonWidget(
-                          onPressed: () async {
-                            // --- Cancel Order Logic ---
-                            if (widget.orderId == null ||
-                                widget.orderId!.isEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content:
-                                        Text('Error: Order ID is missing')),
-                              );
-                              return;
-                            }
-
-                            // Assuming FFAppState().currentUser.userId holds the current user's ID
-                            final userId =
-                                FFAppState().currentUser?.userId ?? '';
-                            if (userId.isEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text(
-                                        'Error: User ID is missing. Please log in again.')),
-                              );
-                              return;
-                            }
-
-                            final role =
-                                'customer'; // Role is customer for this widget
-                            final action = 'cancel'; // Action is cancel
-
-                            print('Attempting to update order status...');
-                            print('Order ID: ${widget.orderId}');
-                            print('User ID: $userId');
-                            print('Role: $role');
-                            print('Action: $action');
-
-                            try {
-                              // Call your API to update the order status
-                              // Replace `UpdateOrderStatusCall()` with your actual API call class/method
-                              final response =
-                                  await UpdateOrderStatusCall().call(
-                                orderId: widget.orderId!,
-                                userId: userId,
-                                role: role,
-                                action: action,
-                              );
-
-                              print(
-                                  'API Response Status: ${response.statusCode}');
-                              print('API Response Body: ${response.bodyText}');
-                              print('API Response JSON: ${response.jsonBody}');
-
-                              if (response.succeeded) {
-                                setState(() {
-                                  _currentStatus =
-                                      'cancelled'; // Update local status on success
-                                });
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                      content: Text(
-                                          'Order cancelled successfully!')),
-                                );
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                      content: Text(
-                                          'Failed to cancel order: ${response.bodyText ?? 'Unknown error'}')),
-                                );
-                              }
-                            } catch (e) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                    content: Text('An error occurred: $e')),
-                              );
-                              print('Error during API call: $e');
-                            }
-                            // --- End Cancel Order Logic ---
-                          },
-                          text: 'Cancel',
-                          options: FFButtonOptions(
-                            height: 32,
-                            padding: const EdgeInsetsDirectional.fromSTEB(
-                                12, 6, 12, 6),
-                            iconPadding: const EdgeInsetsDirectional.fromSTEB(
-                                0, 0, 0, 0),
-                            color: const Color(
-                                0x51F9EA58), // A light yellowish background for cancel
-                            textStyle:
-                                FlutterFlowTheme.of(context).bodySmall.override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FontWeight.bold,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .warning, // Warning color for text
-                                      fontSize: 12,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FontWeight.bold,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodySmall
-                                          .fontStyle,
-                                    ),
-                            elevation: 0,
-                            borderSide: const BorderSide(
-                              color: Colors.transparent,
-                            ),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.description ?? 'No description',
+                          style: FlutterFlowTheme.of(context).bodyMedium,
                         ),
-                      FlutterFlowIconButton(
-                        borderRadius: 16,
-                        buttonSize: 32,
-                        fillColor: FlutterFlowTheme.of(context).accent3,
-                        icon: Icon(
-                          Icons.delete_outline,
-                          color: FlutterFlowTheme.of(context).error,
-                          size: 16,
+                        const SizedBox(height: 8),
+                        Text(
+                          'Ordered on $formattedDate',
+                          style: FlutterFlowTheme.of(context).bodySmall,
                         ),
-                        onPressed: () {
-                          print('Delete IconButton pressed ...');
-                          // Implement delete logic here if needed
-                        },
-                      ),
-                    ].divide(const SizedBox(width: 8)),
+                      ],
+                    ),
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
+          Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Price row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '\$${widget.price ?? '0.00'}',
+                        style: FlutterFlowTheme.of(context).bodyMedium.override(
+                              color: FlutterFlowTheme.of(context).primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      FlutterFlowIconButton(
+                        borderRadius: 16,
+                        borderWidth: 1,
+                        buttonSize: 32,
+                        icon: Icon(
+                          Icons.delete_outline,
+                          color: FlutterFlowTheme.of(context).error,
+                          size: 20,
+                        ),
+                        onPressed: () {
+                          print('Delete order pressed');
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Deleting order...'),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+
+                  // Spacer between price/delete row and button rows
+                  const SizedBox(height: 12),
+
+                  // Column with two rows of buttons
+                  Column(
+                    children: [
+                      // First row: Pay Now (left) + Delivery (right)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          if (_currentStatus.toLowerCase() == 'placed')
+                            FFButtonWidget(
+                              onPressed: () async {
+                                print('Payment button pressed');
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Processing payment...'),
+                                  ),
+                                );
+                              },
+                              text: 'Pay Now',
+                              icon: const Icon(Icons.payment, size: 16),
+                              options: FFButtonOptions(
+                                height: 32,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                color: FlutterFlowTheme.of(context).primary,
+                                textStyle: FlutterFlowTheme.of(context)
+                                    .bodySmall
+                                    .override(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                          if (_currentStatus.toLowerCase() == 'placed')
+                            FFButtonWidget(
+                              onPressed: () {
+                                print('Book delivery pressed');
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content:
+                                        Text('Booking delivery service...'),
+                                  ),
+                                );
+                              },
+                              text: 'Delivery',
+                              icon: const Icon(Icons.local_shipping,
+                                  size: 16, color: Colors.white),
+                              options: FFButtonOptions(
+                                height: 32,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 16),
+                                color: FlutterFlowTheme.of(context).primary,
+                                textStyle: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .override(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      // Second row: Track Location (left) + Cancel (right)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          if (_currentStatus.toLowerCase() == 'placed')
+                            FFButtonWidget(
+                              onPressed: () {
+                                print('Track supplier location pressed');
+                                context.push('/businessLocation');
+                              },
+                              text: 'Track',
+                              icon: const Icon(Icons.location_on,
+                                  size: 16, color: Colors.white),
+                              options: FFButtonOptions(
+                                height: 32,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 16),
+                                color: FlutterFlowTheme.of(context).primary,
+                                textStyle: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .override(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                          if (_currentStatus != 'delivered' &&
+                              _currentStatus != 'cancelled')
+                            FFButtonWidget(
+                              onPressed: () async {
+                                print('Cancel order pressed');
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Cancelling order...'),
+                                  ),
+                                );
+                              },
+                              text: 'Cancel',
+                              options: FFButtonOptions(
+                                height: 36,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 16),
+                                color: Colors
+                                    .transparent, // ✅ Transparent background
+                                elevation:
+                                    0, // ✅ Removes button shadow completely
+                                textStyle: FlutterFlowTheme.of(context)
+                                    .bodySmall
+                                    .override(
+                                      color: FlutterFlowTheme.of(context).error,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                borderSide: BorderSide(
+                                  color: FlutterFlowTheme.of(context).error,
+                                  width: 1.5,
+                                ),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              )
+
             ],
           ),
         ),

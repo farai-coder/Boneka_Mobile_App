@@ -1,3 +1,7 @@
+
+
+import 'package:boneka/utils/edit_product.dart';
+
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -18,6 +22,11 @@ class BrowseItemWidget extends StatefulWidget {
     required this.imagePath,
     this.onImageTap,
     this.onFavoriteTap,
+    required this.supplierName,
+    required this.supplierLocation,
+    required this.supplierImage,
+    required this.quantity,
+    required this.category,
   });
 
   final String? name;
@@ -26,6 +35,11 @@ class BrowseItemWidget extends StatefulWidget {
   final String? imagePath;
   final VoidCallback? onImageTap;
   final ValueChanged<bool>? onFavoriteTap;
+  final String supplierName;
+  final String supplierLocation;
+  final String supplierImage;
+  final int quantity;
+  final String category;
 
   @override
   State<BrowseItemWidget> createState() => _BrowseItemWidgetState();
@@ -56,16 +70,9 @@ class _BrowseItemWidgetState extends State<BrowseItemWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 400.0,
+      height: 440.0, // Increased height to accommodate supplier info
       decoration: BoxDecoration(
         color: FlutterFlowTheme.of(context).secondaryBackground,
-        boxShadow: [
-          BoxShadow(
-            blurRadius: 8.0,
-            color: Color(0x1A000000),
-            offset: Offset(0.0, 2.0),
-          )
-        ],
         borderRadius: BorderRadius.circular(12.0),
       ),
       child: Column(
@@ -105,21 +112,6 @@ class _BrowseItemWidgetState extends State<BrowseItemWidget> {
                     if (widget.onFavoriteTap != null) {
                       widget.onFavoriteTap!(_isFavorite);
                     }
-                    // Show a snackbar feedback
-                    // ScaffoldMessenger.of(context).showSnackBar(
-                    //   SnackBar(
-                    //     content: Text(
-                    //       _isFavorite
-                    //           ? 'Added to favorites'
-                    //           : 'Removed from favorites',
-                    //       style: TextStyle(color: Colors.white),
-                    //     ),
-                    //     backgroundColor: _isFavorite
-                    //         ? Colors.red
-                    //         : FlutterFlowTheme.of(context).secondaryText,
-                    //     duration: Duration(seconds: 1),
-                    //   ),
-                    // );
                   },
                   child: Container(
                     width: 32.0,
@@ -150,135 +142,204 @@ class _BrowseItemWidgetState extends State<BrowseItemWidget> {
               ),
             ],
           ),
+          // Supplier information row
           Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(10.0, 16.0, 10.0, 16.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
+            padding: EdgeInsetsDirectional.fromSTEB(10.0, 8.0, 10.0, 0.0),
+            child: Row(
               children: [
-                // Product Name with tap action
-                InkWell(
-                  onTap: () {
-                    // Action when product name is tapped
-                    print('Product ${widget.name} tapped');
-                  },
-                  child: Text(
+                // Supplier profile image
+                Container(
+                  width: 30.0,
+                  height: 30.0,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: FlutterFlowTheme.of(context).alternate,
+                      width: 1.0,
+                    ),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(50.0),
+                    child: CachedNetworkImage(
+                      imageUrl: widget.supplierImage,
+                      width: 30.0,
+                      height: 30.0,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                SizedBox(width: 8.0),
+                // Supplier name and location
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.supplierName,
+                        style: FlutterFlowTheme.of(context).bodySmall.override(
+                              fontFamily: GoogleFonts.inter().fontFamily,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12.0,
+                              letterSpacing: 0.0,
+                            ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        widget.supplierLocation,
+                        style: FlutterFlowTheme.of(context).bodySmall.override(
+                              fontFamily: GoogleFonts.inter().fontFamily,
+                              color: FlutterFlowTheme.of(context).secondaryText,
+                              fontSize: 10.0,
+                              letterSpacing: 0.0,
+                            ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(10.0, 16.0, 10.0, 16.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Product Name with tap action
+                  InkWell(
+                    onTap: () {
+                      print('Product ${widget.name} tapped');
+                    },
+                    child: Text(
+                      valueOrDefault<String>(
+                        widget.name,
+                        'name',
+                      ),
+                      maxLines: 2,
+                      style: FlutterFlowTheme.of(context).titleSmall.override(
+                            fontFamily: GoogleFonts.interTight().fontFamily,
+                            fontWeight: FontWeight.w600,
+                            color: FlutterFlowTheme.of(context).secondaryText,
+                            letterSpacing: 0.0,
+                          ),
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  // Product Description
+                  Text(
                     valueOrDefault<String>(
-                      widget.name,
-                      'name',
+                      widget.description,
+                      'description',
                     ),
                     maxLines: 2,
-                    style: FlutterFlowTheme.of(context).titleSmall.override(
-                          font: GoogleFonts.interTight(
-                            fontWeight: FontWeight.w600,
-                          ),
+                    style: FlutterFlowTheme.of(context).bodySmall.override(
+                          fontFamily: GoogleFonts.inter().fontFamily,
                           color: FlutterFlowTheme.of(context).secondaryText,
                           letterSpacing: 0.0,
                         ),
                   ),
-                ),
-                SizedBox(height: 4),
-                // Product Description
-                Text(
-                  valueOrDefault<String>(
-                    widget.description,
-                    'description',
-                  ),
-                  maxLines: 2,
-                  style: FlutterFlowTheme.of(context).bodySmall.override(
-                        font: GoogleFonts.inter(),
-                        color: FlutterFlowTheme.of(context).secondaryText,
-                        letterSpacing: 0.0,
-                      ),
-                ),
-                SizedBox(height: 8),
-                Row(
-                  mainAxisSize: MainAxisSize.max,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Price with "Add to Cart" button
-                    Expanded(
-                      child: InkWell(
-                        onTap: () {
-                          // Action when price is tapped (add to cart)
-                          _showAddToCartDialog(context);
-                        },
-                        child: Text(
-                          valueOrDefault<String>(
-                            '\$${widget.price?.toStringAsFixed(2)}',
-                            '\$0.00',
-                          ),
-                          style:
-                              FlutterFlowTheme.of(context).titleMedium.override(
-                                    font: GoogleFonts.interTight(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    color: FlutterFlowTheme.of(context).primary,
-                                    letterSpacing: 0.0,
-                                  ),
-                        ),
-                      ),
-                    ),
-                    // Rating with tap action
-                    InkWell(
-                      onTap: () {
-                        // Action when rating is tapped
-                        _showRatingDetails(context);
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: FlutterFlowTheme.of(context).accent1,
-                          borderRadius: BorderRadius.circular(6.0),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.fromSTEB(
-                              6.0, 2.0, 6.0, 2.0),
+                  SizedBox(height: 8),
+                  Row(
+                    mainAxisSize: MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Price with "Add to Cart" button
+                      Expanded(
+                        child: InkWell(
+                          onTap: () {
+                            _showAddToCartDialog(context);
+                          },
                           child: Text(
-                            '4.4★',
+                            valueOrDefault<String>(
+                              '\$${widget.price?.toStringAsFixed(2)}',
+                              '\$0.00',
+                            ),
                             style: FlutterFlowTheme.of(context)
-                                .bodySmall
+                                .titleMedium
                                 .override(
-                                  font: GoogleFonts.inter(
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  fontFamily:
+                                      GoogleFonts.interTight().fontFamily,
+                                  fontWeight: FontWeight.bold,
                                   color: FlutterFlowTheme.of(context).primary,
                                   letterSpacing: 0.0,
                                 ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 8),
-                // Add to Cart button
-                FFButtonWidget(
-                  onPressed: () {
-                    _showAddToCartDialog(context);
-                  },
-                  text: 'Request',
-                  options: FFButtonOptions(
-                    width: double.infinity,
-                    height: 36,
-                    padding: EdgeInsetsDirectional.fromSTEB(0, 0, 0, 0),
-                    iconPadding: EdgeInsetsDirectional.fromSTEB(0, 0, 0, 0),
-                    color: FlutterFlowTheme.of(context).primary,
-                    textStyle: FlutterFlowTheme.of(context).titleSmall.override(
-                          font: GoogleFonts.inter(
-                            fontWeight: FontWeight.w600,
+                      // Rating with tap action
+                      InkWell(
+                        onTap: () {
+                          _showRatingDetails(context);
+                        },
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: FlutterFlowTheme.of(context).accent1,
+                            borderRadius: BorderRadius.circular(6.0),
                           ),
-                          color: Colors.white,
-                          fontSize: 14,
+                          child: Padding(
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                                6.0, 2.0, 6.0, 2.0),
+                            child: Text(
+                              '4.4★',
+                              style: FlutterFlowTheme.of(context)
+                                  .bodySmall
+                                  .override(
+                                    fontFamily: GoogleFonts.inter().fontFamily,
+                                    fontWeight: FontWeight.w600,
+                                    color: FlutterFlowTheme.of(context).primary,
+                                    letterSpacing: 0.0,
+                                  ),
+                            ),
+                          ),
                         ),
-                    borderSide: BorderSide(
-                      color: Colors.transparent,
-                      width: 1,
-                    ),
-                    borderRadius: BorderRadius.circular(8),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                  SizedBox(height: 8),
+                  // Add to Cart button
+                  FFButtonWidget(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => EditProductWidget(
+                            name: widget.name?.toString() ?? '',
+                            description: widget.description?.toString() ?? '',
+                            price: widget.price ?? 0.0,
+                            quantity: widget.quantity ?? 0,
+                            category: widget.category?.toString() ?? '',
+                          ),
+                        ),
+                      );
+                    },
+                    text: 'Request',
+                    options: FFButtonOptions(
+                      width: double.infinity,
+                      height: 36,
+                      padding: EdgeInsetsDirectional.fromSTEB(0, 0, 0, 0),
+                      iconPadding: EdgeInsetsDirectional.fromSTEB(0, 0, 0, 0),
+                      color: FlutterFlowTheme.of(context).primary,
+                      textStyle:
+                          FlutterFlowTheme.of(context).titleSmall.override(
+                                fontFamily: GoogleFonts.inter().fontFamily,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                                fontSize: 14,
+                              ),
+                      borderSide: BorderSide(
+                        color: Colors.transparent,
+                        width: 1,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  )
+                ],
+              ),
             ),
           ),
         ],
@@ -298,6 +359,51 @@ class _BrowseItemWidgetState extends State<BrowseItemWidget> {
               imageUrl: '${widget.imagePath}',
               height: 200,
               fit: BoxFit.contain,
+            ),
+            SizedBox(height: 16),
+            // Add supplier info to quick view
+            Row(
+              children: [
+                Container(
+                  width: 40.0,
+                  height: 40.0,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: FlutterFlowTheme.of(context).alternate,
+                      width: 1.0,
+                    ),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(50.0),
+                    child: CachedNetworkImage(
+                      imageUrl: widget.supplierImage,
+                      width: 40.0,
+                      height: 40.0,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                SizedBox(width: 12.0),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.supplierName,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      widget.supplierLocation,
+                      style: TextStyle(
+                        fontSize: 12.0,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
             SizedBox(height: 16),
             Text(widget.description ?? 'No description available'),

@@ -24,6 +24,8 @@ class SupplierOrderWidget extends StatefulWidget {
     required this.imagePath,
     required this.status, // The initial status passed from parent
     required this.customerName,
+    required this.customerPhone,
+    required this.customerImage,
   });
 
   final String? orderId;
@@ -34,6 +36,8 @@ class SupplierOrderWidget extends StatefulWidget {
   final String? imagePath;
   final String? status; // Initial status
   final String? customerName;
+  final String? customerPhone;
+  final String? customerImage;
 
   @override
   State<SupplierOrderWidget> createState() => _SupplierOrderWidgetState();
@@ -175,16 +179,67 @@ class _SupplierOrderWidgetState extends State<SupplierOrderWidget> {
               // --- Spacer below the first row ---
               const SizedBox(height: 12),
 
+              // --- Customer Info Row ---
+              Row(
+                children: [
+                  // Customer Profile Picture
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: FlutterFlowTheme.of(context).accent1,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(50),
+                      child: Image.network(
+                        widget.customerImage ??
+                            'https://via.placeholder.com/32',
+                        width: 32,
+                        height: 32,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  // Customer Name and Phone
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.customerName ?? 'Customer',
+                        style: FlutterFlowTheme.of(context).bodyMedium.override(
+                              fontFamily: 'Inter',
+                              fontSize: 12,
+                              letterSpacing: 0.0,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      Text(
+                        widget.customerPhone ?? 'No phone number provided',
+                        style: FlutterFlowTheme.of(context).bodySmall.override(
+                              fontFamily: 'Inter',
+                              fontSize: 10,
+                              letterSpacing: 0.0,
+                              fontWeight: FontWeight.normal,
+                            ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
               // --- Order Details Row ---
               Row(
                 mainAxisSize: MainAxisSize.max,
                 crossAxisAlignment:
                     CrossAxisAlignment.start, // Align image and text at the top
                 children: [
-                  // Image
+                  // Image - Made larger
                   Container(
-                    width: 60,
-                    height: 60,
+                    width: 80, // Increased from 60 to 80
+                    height: 80, // Increased from 60 to 80
                     decoration: BoxDecoration(
                       color: FlutterFlowTheme.of(context).accent1,
                       borderRadius: BorderRadius.circular(8),
@@ -194,9 +249,9 @@ class _SupplierOrderWidgetState extends State<SupplierOrderWidget> {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: Image.network(
-                          widget.imagePath ?? 'https://via.placeholder.com/60',
-                          width: 60,
-                          height: 60,
+                          widget.imagePath ?? 'https://via.placeholder.com/80',
+                          width: 80, // Increased from 60 to 80
+                          height: 80, // Increased from 60 to 80
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -294,7 +349,7 @@ class _SupplierOrderWidgetState extends State<SupplierOrderWidget> {
                   Row(
                     mainAxisSize: MainAxisSize.max,
                     children: [
-                     if (_currentStatus != 'delivered' &&
+                      if (_currentStatus != 'delivered' &&
                           _currentStatus != 'cancelled')
                         FFButtonWidget(
                           onPressed: () async {
@@ -414,7 +469,6 @@ class _SupplierOrderWidgetState extends State<SupplierOrderWidget> {
                 ],
               ),
             ],
-            // Removed the old .divide(SizedBox(height: 12)) because we're managing spacing manually
           ),
         ),
       ),

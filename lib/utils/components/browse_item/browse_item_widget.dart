@@ -9,7 +9,28 @@ import 'browse_item_model.dart';
 export 'browse_item_model.dart';
 
 class BrowseItemWidget extends StatefulWidget {
-  const BrowseItemWidget({super.key});
+  const BrowseItemWidget({
+    super.key,
+    required this.name,
+    required this.price,
+    required this.description,
+    required this.imagePath,
+    required this.supplierName,
+    required this.supplierLocation,
+    required this.supplierImage,
+    required this.onImageTap,
+    required this.onFavoriteTap,
+  });
+
+  final String name;
+  final double price;
+  final String description;
+  final String imagePath;
+  final String supplierName;
+  final String supplierLocation;
+  final String supplierImage;
+  final VoidCallback onImageTap;
+  final Function(bool) onFavoriteTap;
 
   @override
   State<BrowseItemWidget> createState() => _BrowseItemWidgetState();
@@ -17,6 +38,7 @@ class BrowseItemWidget extends StatefulWidget {
 
 class _BrowseItemWidgetState extends State<BrowseItemWidget> {
   late BrowseItemModel _model;
+  bool _isFavorite = false;
 
   @override
   void setState(VoidCallback callback) {
@@ -33,7 +55,6 @@ class _BrowseItemWidgetState extends State<BrowseItemWidget> {
   @override
   void dispose() {
     _model.maybeDispose();
-
     super.dispose();
   }
 
@@ -57,35 +78,63 @@ class _BrowseItemWidgetState extends State<BrowseItemWidget> {
       ),
       child: Column(
         mainAxisSize: MainAxisSize.max,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Product Image with Favorite Button
           Stack(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12.0),
-                child: CachedNetworkImage(
-                  fadeInDuration: Duration(milliseconds: 0),
-                  fadeOutDuration: Duration(milliseconds: 0),
-                  imageUrl:
-                      'https://images.unsplash.com/photo-1603394151492-5e9b974b090b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w0NTYyMDF8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NTIwMjM3NDV8&ixlib=rb-4.1.0&q=80&w=1080',
-                  width: double.infinity,
-                  height: 140.0,
-                  fit: BoxFit.cover,
+              GestureDetector(
+                onTap: widget.onImageTap,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(12.0),
+                    topRight: Radius.circular(12.0),
+                  ),
+                  child: CachedNetworkImage(
+                    fadeInDuration: Duration(milliseconds: 0),
+                    fadeOutDuration: Duration(milliseconds: 0),
+                    imageUrl: widget.imagePath.isNotEmpty
+                        ? widget.imagePath
+                        : 'https://via.placeholder.com/300',
+                    width: double.infinity,
+                    height: 140.0,
+                    fit: BoxFit.cover,
+                    errorWidget: (context, url, error) => Container(
+                      color: FlutterFlowTheme.of(context).alternate,
+                      child: Icon(Icons.error_outline),
+                    ),
+                  ),
                 ),
               ),
-              Align(
-                alignment: AlignmentDirectional(0.9, -0.8),
-                child: Container(
-                  width: 32.0,
-                  height: 32.0,
-                  decoration: BoxDecoration(
-                    color: FlutterFlowTheme.of(context).secondaryBackground,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Align(
-                    alignment: AlignmentDirectional(0.0, 0.0),
+              Positioned(
+                top: 8.0,
+                right: 8.0,
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _isFavorite = !_isFavorite;
+                    });
+                    widget.onFavoriteTap(_isFavorite);
+                  },
+                  child: Container(
+                    width: 32.0,
+                    height: 32.0,
+                    decoration: BoxDecoration(
+                      color: FlutterFlowTheme.of(context).secondaryBackground,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          blurRadius: 4.0,
+                          color: Color(0x33000000),
+                          offset: Offset(0, 2),
+                        )
+                      ],
+                    ),
                     child: Icon(
-                      Icons.favorite_border,
-                      color: FlutterFlowTheme.of(context).secondaryText,
+                      _isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: _isFavorite
+                          ? FlutterFlowTheme.of(context).error
+                          : FlutterFlowTheme.of(context).secondaryText,
                       size: 18.0,
                     ),
                   ),
@@ -93,97 +142,140 @@ class _BrowseItemWidgetState extends State<BrowseItemWidget> {
               ),
             ],
           ),
+
+          // Supplier Info Section
           Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(10.0, 16.0, 10.0, 16.0),
+            padding: EdgeInsetsDirectional.fromSTEB(10.0, 8.0, 10.0, 0),
+            child: Row(
+              children: [
+                // Supplier Avatar
+                Container(
+                  width: 32.0,
+                  height: 32.0,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: FlutterFlowTheme.of(context).alternate,
+                      width: 1.0,
+                    ),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16.0),
+                    child: CachedNetworkImage(
+                      imageUrl: widget.supplierImage.isNotEmpty
+                          ? widget.supplierImage
+                          : 'https://via.placeholder.com/150',
+                      width: 32.0,
+                      height: 32.0,
+                      fit: BoxFit.cover,
+                      errorWidget: (context, url, error) => Icon(Icons.person),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 8.0),
+                // Supplier Name and Location
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.supplierName,
+                        style: FlutterFlowTheme.of(context).bodySmall.override(
+                              font: GoogleFonts.inter(
+                                fontWeight: FontWeight.w600,
+                              ),
+                              fontSize: 12.0,
+                              letterSpacing: 0.0,
+                            ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        widget.supplierLocation,
+                        style: FlutterFlowTheme.of(context).bodySmall.override(
+                              font: GoogleFonts.inter(),
+                              fontSize: 10.0,
+                              color: FlutterFlowTheme.of(context).secondaryText,
+                              letterSpacing: 0.0,
+                            ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Product Info Section
+          Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(10.0, 8.0, 10.0, 16.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Product Name
                 Text(
-                  'Smart Watch',
+                  widget.name,
                   maxLines: 2,
                   style: FlutterFlowTheme.of(context).titleSmall.override(
                         font: GoogleFonts.interTight(
                           fontWeight: FontWeight.w600,
-                          fontStyle:
-                              FlutterFlowTheme.of(context).titleSmall.fontStyle,
                         ),
                         color: FlutterFlowTheme.of(context).secondaryText,
                         letterSpacing: 0.0,
-                        fontWeight: FontWeight.w600,
-                        fontStyle:
-                            FlutterFlowTheme.of(context).titleSmall.fontStyle,
                       ),
+                  overflow: TextOverflow.ellipsis,
                 ),
+                SizedBox(height: 4.0),
+                // Product Description
                 Text(
-                  'Fitness tracking and notifications',
+                  widget.description,
                   maxLines: 2,
                   style: FlutterFlowTheme.of(context).bodySmall.override(
-                        font: GoogleFonts.inter(
-                          fontWeight:
-                              FlutterFlowTheme.of(context).bodySmall.fontWeight,
-                          fontStyle:
-                              FlutterFlowTheme.of(context).bodySmall.fontStyle,
-                        ),
+                        font: GoogleFonts.inter(),
                         color: FlutterFlowTheme.of(context).secondaryText,
                         letterSpacing: 0.0,
-                        fontWeight:
-                            FlutterFlowTheme.of(context).bodySmall.fontWeight,
-                        fontStyle:
-                            FlutterFlowTheme.of(context).bodySmall.fontStyle,
                       ),
+                  overflow: TextOverflow.ellipsis,
                 ),
+                SizedBox(height: 12.0),
+                // Price and Rating
                 Row(
-                  mainAxisSize: MainAxisSize.max,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+                    // Price
                     Text(
-                      '\$399.99',
+                      '\$${widget.price.toStringAsFixed(2)}',
                       style: FlutterFlowTheme.of(context).titleMedium.override(
                             font: GoogleFonts.interTight(
                               fontWeight: FontWeight.bold,
-                              fontStyle: FlutterFlowTheme.of(context)
-                                  .titleMedium
-                                  .fontStyle,
                             ),
                             color: FlutterFlowTheme.of(context).primary,
                             letterSpacing: 0.0,
-                            fontWeight: FontWeight.bold,
-                            fontStyle: FlutterFlowTheme.of(context)
-                                .titleMedium
-                                .fontStyle,
                           ),
                     ),
+                    // Rating
                     Container(
                       decoration: BoxDecoration(
                         color: FlutterFlowTheme.of(context).accent1,
                         borderRadius: BorderRadius.circular(6.0),
                       ),
-                      child: Padding(
-                        padding:
-                            EdgeInsetsDirectional.fromSTEB(6.0, 2.0, 6.0, 2.0),
-                        child: Text(
-                          '4.4★',
-                          style:
-                              FlutterFlowTheme.of(context).bodySmall.override(
-                                    font: GoogleFonts.inter(
-                                      fontWeight: FontWeight.w600,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodySmall
-                                          .fontStyle,
-                                    ),
-                                    color: FlutterFlowTheme.of(context).primary,
-                                    letterSpacing: 0.0,
-                                    fontWeight: FontWeight.w600,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodySmall
-                                        .fontStyle,
-                                  ),
-                        ),
+                      padding:
+                          EdgeInsetsDirectional.fromSTEB(6.0, 2.0, 6.0, 2.0),
+                      child: Text(
+                        '4.4★',
+                        style: FlutterFlowTheme.of(context).bodySmall.override(
+                              font: GoogleFonts.inter(
+                                fontWeight: FontWeight.w600,
+                              ),
+                              color: FlutterFlowTheme.of(context).primary,
+                              letterSpacing: 0.0,
+                            ),
                       ),
                     ),
-                  ].divide(SizedBox(width: 8.0)),
+                  ],
                 ),
               ],
             ),
